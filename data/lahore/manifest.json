@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "lahore-osm-20261221-v2",
+  "source": {
+    "name": "Geofabrik OpenStreetMap extract: Pakistan",
+    "url": "https://download.geofabrik.de/asia/pakistan-261221.osm.pbf",
+    "file": "pakistan-261221.osm.pbf",
+    "md5": "1b40ded774b43e6508805d0ac32ca286",
+    "sha256": "2cebdf8a93e78ed6d9f9a3938a9350b1ab5dbeea327aed157899ff31d1e3c828",
+    "osmDataTimestamp": "2026-12-21T21:22:51Z",
+    "downloadedAt": "2026-12-22T14:57:13.168Z"
+  },
+  "license": {
+    "name": "Open Database License (ODbL) v1.0",
+    "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors",
+    "attributionUrl": "https://www.openstreetmap.org/copyright"
+  },
+  "crs": {
+    "geographic": "EPSG:4326",
+    "projected": "EPSG:32643",
+    "projDefinition": "+proj=utm +zone=43 +datum=WGS84 +units=m +no_defs +type=crs"
+  },
+  "tooling": {
+    "extraction": "pyosmium 4.4.0 (libosmium) via scripts/prepare-lahore-data/extract_regions.py",
+    "projection": "proj4js (packages/engine), verified against PROJ 9.5.1 via pyproj 3.7.2",
+    "polygonClipping": "polygon-clipping 0.15",
+    "sourceGenerator": "osmium/1.16.0"
+  },
+  "generatedAt": "2026-12-22T16:30:40.556Z",
+  "regions": [
+    {
+      "regionId": "gulberg-liberty",
+      "name": "Gulberg – Liberty Market",
+      "description": "Commercial core of Gulberg III around the Liberty Market roundabout. Used by the hypothetical Clean Air scenario.",
+      "intendedScenario": "clean-air",
+      "file": "regions/gulberg-liberty.json",
+      "centerLonLat": [
+        74.346794,
+        31.513461
+      ],
+      "sizeM": 1200,
+      "lonLatBounds": {
+        "west": 74.340437,
+        "south": 31.508012,
+        "east": 74.35315,
+        "north": 31.518903
+      },
+      "cornersLonLat": [
+        [
+          74.340513,
+          31.508012
+        ],
+        [
+          74.35315,
+          31.508076
+        ],
+        [
+          74.353075,
+          31.518903
+        ],
+        [
+          74.340437,
+          31.518838
+        ]
+      ],
+      "bytes": 318926,
+      "gzipBytes": 54605,
+      "sha256": "58f21629497e1be755bbe583b1f1e0abb3a1d09b5083055328449f55d4b16e05",
+      "stats": {
+        "buildings": 466,
+        "buildingsWithMappedHeight": 420,
+        "buildingsWithHoles": 0,
+        "multipartBuildings": 0,
+        "roads": 126,
+        "roadLengthM": 25114.74,
+        "roadNodes": 229,
+        "bridges": 7,
+        "tunnels": 0,
+        "greenAreas": 11,
+        "waterAreas": 0,
+        "waterways": 0,
+        "landUse": 4,
+        "railways": 0,
+        "pois": 58,
+        "transitRoutes": 0,
+        "vertices": 3323,
+        "buildingFootprintCoverage": 0.21
+      },
+      "knownGaps": [
+        "10% of buildings have estimated heights (no valid height or building:levels tag).",
+        "98% of road segments have estimated widths.",
+        "No water bodies or waterways (including drains) are mapped in this region.",
+        "No public transport route relations are mapped through this region."
+      ]
+    },
+    {
+      "regionId": "lakshmi-chowk",
+      "name": "Lakshmi Chowk",
+      "description": "Dense older urban fabric around Lakshmi Chowk (Abbott Road / McLeod Road). Used by the hypothetical Floodproof scenario; rainfall and flooding are simulated, not measured.",
+      "intendedScenario": "floodproof",
+      "file": "regions/lakshmi-chowk.json",
+      "centerLonLat": [
+        74.3247254,
+        31.5671925
+      ],
+      "sizeM": 1000,
+      "lonLatBounds": {
+        "west": 74.319422,
+        "south": 31.562657,
+        "east": 74.330024,
+        "north": 31.571735
+      },
+      "cornersLonLat": [
+        [
+          74.319487,
+          31.562657
+        ],
+        [
+          74.330024,
+          31.562713
+        ],
+        [
+          74.329959,
+          31.571735
+        ],
+        [
+          74.319422,
+          31.571679
+        ]
+      ],
+      "bytes": 363098,
+      "gzipBytes": 57006,
+      "sha256": "8e0387ef54356b5db6d26c145afe7ea39e63ecf13bb2f44711dcb108389544a4",
+      "stats": {
+        "buildings": 113,
+        "buildingsWithMappedHeight": 2,
+        "buildingsWithHoles": 4,
+        "multipartBuildings": 0,
+        "roads": 454,
+        "roadLengthM": 34928.72,
+        "roadNodes": 834,
+        "bridges": 2,
+        "tunnels": 0,
+        "greenAreas": 20,
+        "waterAreas": 0,
+        "waterways": 0,
+        "landUse": 5,
+        "railways": 4,
+        "pois": 33,
+        "transitRoutes": 2,
+        "vertices": 2765,
+        "buildingFootprintCoverage": 0.1
+      },
+      "knownGaps": [
+        "98% of buildings have estimated heights (no valid height or building:levels tag).",
+        "Mapped building footprints cover only 10.0% of the region; many buildings are likely unmapped.",
+        "99% of road segments have estimated widths.",
+        "No water bodies or waterways (including drains) are mapped in this region."
+      ]
+    },
+    {
+      "regionId": "kalma-chowk",
+      "name": "Kalma Chowk",
+      "description": "Junction of Ferozepur Road and Main Boulevard Gulberg / Garden Town with a mapped underpass. Used by the hypothetical Gridlock scenario; demand and congestion are simulated.",
+      "intendedScenario": "gridlock",
+      "file": "regions/kalma-chowk.json",
+      "centerLonLat": [
+        74.3314138,
+        31.5043561
+      ],
+      "sizeM": 1500,
+      "lonLatBounds": {
+        "west": 74.323463,
+        "south": 31.497548,
+        "east": 74.339354,
+        "north": 31.511163
+      },
+      "cornersLonLat": [
+        [
+          74.32356,
+          31.497548
+        ],
+        [
+          74.339354,
+          31.49763
+        ],
+        [
+          74.339259,
+          31.511163
+        ],
+        [
+          74.323463,
+          31.511081
+        ]
+      ],
+      "bytes": 289936,
+      "gzipBytes": 49029,
+      "sha256": "8fca0954cf88ecf91216f946c326e44c74822fe65decbdb98c5174b7e0892d65",
+      "stats": {
+        "buildings": 113,
+        "buildingsWithMappedHeight": 5,
+        "buildingsWithHoles": 2,
+        "multipartBuildings": 0,
+        "roads": 340,
+        "roadLengthM": 54153.76,
+        "roadNodes": 545,
+        "bridges": 5,
+        "tunnels": 7,
+        "greenAreas": 11,
+        "waterAreas": 0,
+        "waterways": 0,
+        "landUse": 4,
+        "railways": 0,
+        "pois": 50,
+        "transitRoutes": 1,
+        "vertices": 2362,
+        "buildingFootprintCoverage": 0.04
+      },
+      "knownGaps": [
+        "96% of buildings have estimated heights (no valid height or building:levels tag).",
+        "Mapped building footprints cover only 4.0% of the region; many buildings are likely unmapped.",
+        "90% of road segments have estimated widths.",
+        "No water bodies or waterways (including drains) are mapped in this region."
+      ]
+    }
+  ],
+  "knownGaps": [
+    "OpenStreetMap coverage in Lahore is volunteer-mapped and uneven; unmapped buildings, roads or paths are absent, not verified as non-existent.",
+    "Most buildings have no height or building:levels tag; their heights are deterministic estimates by building type (flagged heightEstimated).",
+    "Road widths are estimated from road class unless width or lanes are tagged (flagged widthEstimated).",
+    "Terrain is assumed flat; no elevation data is included.",
+    "Areas whose outline lies entirely outside the extract box (e.g. a large land-use polygon enclosing a region) are not included.",
+    "Nothing in this dataset is a measured air-quality, traffic, flood or demographic value."
+  ]
+}

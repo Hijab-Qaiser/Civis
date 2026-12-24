@@ -1,0 +1,30 @@
+{
+  "name": "civis",
+  "private": true,
+  "description": "Civis: Small decisions. Better cities. A 3D urban planning simulator set in Lahore.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @civis/engine",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "data:prepare": "tsx scripts/prepare-lahore-data/index.ts",
+    "data:reference": "tsx scripts/prepare-lahore-data/fetch-reference.ts",
+    "data:sites": "tsx scripts/design-sites.ts",
+    "data:sample": "tsx scripts/make-render-sample.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "polygon-clipping": "^0.15.7",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
