@@ -1,0 +1,289 @@
+{
+ "regionId": "gulberg-liberty",
+ "datasetVersion": "lahore-osm-20261221-v2",
+ "zones": [
+  {
+   "id": "gulberg-liberty-zone-a",
+   "name": "Intervention zone A",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    -524.5,
+    -450.5,
+    -425.5,
+    -450.5,
+    -425.5,
+    -549.5,
+    -524.5,
+    -549.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-b",
+   "name": "Intervention zone B",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    -374.5,
+    -375.5,
+    -275.5,
+    -375.5,
+    -275.5,
+    -474.5,
+    -374.5,
+    -474.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-c",
+   "name": "Intervention zone C",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    -574.5,
+    -0.5,
+    -475.5,
+    -0.5,
+    -475.5,
+    -99.5,
+    -574.5,
+    -99.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-d",
+   "name": "Intervention zone D",
+   "kinds": [
+    "general"
+   ],
+   "polygon": [
+    -524.5,
+    -350.5,
+    -475.5,
+    -350.5,
+    -475.5,
+    -399.5,
+    -524.5,
+    -399.5
+   ],
+   "areaM2": 2401,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-e",
+   "name": "Intervention zone E",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    475.5,
+    174.5,
+    574.5,
+    174.5,
+    574.5,
+    75.5,
+    475.5,
+    75.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-f",
+   "name": "Intervention zone F",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    475.5,
+    524.5,
+    549.5,
+    524.5,
+    549.5,
+    450.5,
+    475.5,
+    450.5
+   ],
+   "areaM2": 5476,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-g",
+   "name": "Intervention zone G",
+   "kinds": [
+    "general"
+   ],
+   "polygon": [
+    300.5,
+    224.5,
+    349.5,
+    224.5,
+    349.5,
+    175.5,
+    300.5,
+    175.5
+   ],
+   "areaM2": 2401,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-h",
+   "name": "Intervention zone H",
+   "kinds": [
+    "general"
+   ],
+   "polygon": [
+    -574.5,
+    99.5,
+    -525.5,
+    99.5,
+    -525.5,
+    50.5,
+    -574.5,
+    50.5
+   ],
+   "areaM2": 2401,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-i",
+   "name": "Intervention zone I",
+   "kinds": [
+    "general"
+   ],
+   "polygon": [
+    525.5,
+    -0.5,
+    574.5,
+    -0.5,
+    574.5,
+    -49.5,
+    525.5,
+    -49.5
+   ],
+   "areaM2": 2401,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "gulberg-liberty-zone-j",
+   "name": "Intervention zone J",
+   "kinds": [
+    "general"
+   ],
+   "polygon": [
+    -474.5,
+    574.5,
+    -425.5,
+    574.5,
+    -425.5,
+    525.5,
+    -474.5,
+    525.5
+   ],
+   "areaM2": 2401,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  }
+ ],
+ "proposedRoads": [
+  {
+   "id": "gulberg-liberty-link-1",
+   "name": "Proposed link 1",
+   "fromNode": 107,
+   "toNode": 138,
+   "polyline": [
+    -38.39,
+    562.72,
+    32.02,
+    499.64
+   ],
+   "lengthM": 94.5,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 590,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "gulberg-liberty-link-2",
+   "name": "Proposed link 2",
+   "fromNode": 178,
+   "toNode": 217,
+   "polyline": [
+    -213.95,
+    -487.29,
+    -294.86,
+    -573.91
+   ],
+   "lengthM": 118.5,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 851,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "gulberg-liberty-link-3",
+   "name": "Proposed link 3",
+   "fromNode": 91,
+   "toNode": 163,
+   "polyline": [
+    -73.23,
+    -295,
+    -148.86,
+    -333.06
+   ],
+   "lengthM": 84.7,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 602,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "gulberg-liberty-link-4",
+   "name": "Proposed link 4",
+   "fromNode": 22,
+   "toNode": 32,
+   "polyline": [
+    -588.23,
+    -552.73,
+    -371.82,
+    -536.44
+   ],
+   "lengthM": 217,
+   "roadClass": "tertiary",
+   "currentNetworkDistanceM": 563,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  }
+ ],
+ "restricted": {
+  "landUse": [
+   "religious"
+  ],
+  "greenCategories": [
+   "cemetery"
+  ]
+ }
+}

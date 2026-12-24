@@ -1,0 +1,162 @@
+{
+ "regionId": "lakshmi-chowk",
+ "datasetVersion": "lahore-osm-20261221-v2",
+ "zones": [
+  {
+   "id": "lakshmi-chowk-zone-a",
+   "name": "Intervention zone A",
+   "kinds": [
+    "general"
+   ],
+   "polygon": [
+    425.5,
+    149.5,
+    474.5,
+    149.5,
+    474.5,
+    100.5,
+    425.5,
+    100.5
+   ],
+   "areaM2": 2401,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "lakshmi-chowk-zone-b",
+   "name": "Intervention zone B",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    275.5,
+    324.5,
+    349.5,
+    324.5,
+    349.5,
+    250.5,
+    275.5,
+    250.5
+   ],
+   "areaM2": 5476,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "lakshmi-chowk-zone-c",
+   "name": "Intervention zone C",
+   "kinds": [
+    "general"
+   ],
+   "polygon": [
+    -424.5,
+    174.5,
+    -375.5,
+    174.5,
+    -375.5,
+    125.5,
+    -424.5,
+    125.5
+   ],
+   "areaM2": 2401,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  }
+ ],
+ "proposedRoads": [
+  {
+   "id": "lakshmi-chowk-link-1",
+   "name": "Proposed link 1",
+   "fromNode": 594,
+   "toNode": 788,
+   "polyline": [
+    -343.54,
+    -86.03,
+    -319.48,
+    -26.89
+   ],
+   "lengthM": 63.8,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 637,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "lakshmi-chowk-link-2",
+   "name": "Proposed link 2",
+   "fromNode": 38,
+   "toNode": 418,
+   "polyline": [
+    299.97,
+    -416.47,
+    239.63,
+    -445.37
+   ],
+   "lengthM": 66.9,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 531,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "lakshmi-chowk-link-3",
+   "name": "Proposed link 3",
+   "fromNode": 674,
+   "toNode": 677,
+   "polyline": [
+    -408.81,
+    260.5,
+    -438.92,
+    179.37
+   ],
+   "lengthM": 86.5,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 763,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "lakshmi-chowk-link-4",
+   "name": "Proposed link 4",
+   "fromNode": 610,
+   "toNode": 657,
+   "polyline": [
+    -137.81,
+    367.46,
+    -120.62,
+    430.54
+   ],
+   "lengthM": 65.4,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 517,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "lakshmi-chowk-link-5",
+   "name": "Proposed link 5",
+   "fromNode": 47,
+   "toNode": 558,
+   "polyline": [
+    -31.91,
+    -183.78,
+    14.13,
+    -130.12
+   ],
+   "lengthM": 70.7,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 411,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  }
+ ],
+ "restricted": {
+  "landUse": [
+   "religious"
+  ],
+  "greenCategories": [
+   "cemetery"
+  ]
+ }
+}

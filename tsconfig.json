@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["scripts/**/*.ts", "packages/*/tests/**/*.ts", "packages/*/examples/**/*.ts", "vitest.config.ts"]
+}

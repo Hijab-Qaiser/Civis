@@ -1,0 +1,727 @@
+{
+ "generator": "pyproj 3.7.2 / PROJ 9.5.1",
+ "source": "EPSG:4326 (lon, lat; always_xy)",
+ "target": "EPSG:32643",
+ "points": [
+  {
+   "label": "gulberg-liberty:0,0",
+   "lonLat": [
+    74.340437,
+    31.508012
+   ],
+   "easting": 437369.7569,
+   "northing": 3486093.048
+  },
+  {
+   "label": "gulberg-liberty:0,1",
+   "lonLat": [
+    74.340437,
+    31.5107348
+   ],
+   "easting": 437371.5727,
+   "northing": 3486394.8357
+  },
+  {
+   "label": "gulberg-liberty:0,2",
+   "lonLat": [
+    74.340437,
+    31.5134575
+   ],
+   "easting": 437373.3885,
+   "northing": 3486696.6125
+  },
+  {
+   "label": "gulberg-liberty:0,3",
+   "lonLat": [
+    74.340437,
+    31.5161803
+   ],
+   "easting": 437375.2045,
+   "northing": 3486998.4004
+  },
+  {
+   "label": "gulberg-liberty:0,4",
+   "lonLat": [
+    74.340437,
+    31.518903
+   ],
+   "easting": 437377.0206,
+   "northing": 3487300.1774
+  },
+  {
+   "label": "gulberg-liberty:1,0",
+   "lonLat": [
+    74.3436152,
+    31.508012
+   ],
+   "easting": 437671.5559,
+   "northing": 3486091.2366
+  },
+  {
+   "label": "gulberg-liberty:1,1",
+   "lonLat": [
+    74.3436152,
+    31.5107348
+   ],
+   "easting": 437673.3629,
+   "northing": 3486393.0243
+  },
+  {
+   "label": "gulberg-liberty:1,2",
+   "lonLat": [
+    74.3436152,
+    31.5134575
+   ],
+   "easting": 437675.17,
+   "northing": 3486694.8009
+  },
+  {
+   "label": "gulberg-liberty:1,3",
+   "lonLat": [
+    74.3436152,
+    31.5161803
+   ],
+   "easting": 437676.9772,
+   "northing": 3486996.5888
+  },
+  {
+   "label": "gulberg-liberty:1,4",
+   "lonLat": [
+    74.3436152,
+    31.518903
+   ],
+   "easting": 437678.7846,
+   "northing": 3487298.3657
+  },
+  {
+   "label": "gulberg-liberty:2,0",
+   "lonLat": [
+    74.3467935,
+    31.508012
+   ],
+   "easting": 437973.3643,
+   "northing": 3486089.434
+  },
+  {
+   "label": "gulberg-liberty:2,1",
+   "lonLat": [
+    74.3467935,
+    31.5107348
+   ],
+   "easting": 437975.1625,
+   "northing": 3486391.2215
+  },
+  {
+   "label": "gulberg-liberty:2,2",
+   "lonLat": [
+    74.3467935,
+    31.5134575
+   ],
+   "easting": 437976.9608,
+   "northing": 3486692.9981
+  },
+  {
+   "label": "gulberg-liberty:2,3",
+   "lonLat": [
+    74.3467935,
+    31.5161803
+   ],
+   "easting": 437978.7594,
+   "northing": 3486994.7859
+  },
+  {
+   "label": "gulberg-liberty:2,4",
+   "lonLat": [
+    74.3467935,
+    31.518903
+   ],
+   "easting": 437980.558,
+   "northing": 3487296.5627
+  },
+  {
+   "label": "gulberg-liberty:3,0",
+   "lonLat": [
+    74.3499717,
+    31.508012
+   ],
+   "easting": 438275.163,
+   "northing": 3486087.6401
+  },
+  {
+   "label": "gulberg-liberty:3,1",
+   "lonLat": [
+    74.3499717,
+    31.5107348
+   ],
+   "easting": 438276.9525,
+   "northing": 3486389.4275
+  },
+  {
+   "label": "gulberg-liberty:3,2",
+   "lonLat": [
+    74.3499717,
+    31.5134575
+   ],
+   "easting": 438278.7421,
+   "northing": 3486691.204
+  },
+  {
+   "label": "gulberg-liberty:3,3",
+   "lonLat": [
+    74.3499717,
+    31.5161803
+   ],
+   "easting": 438280.5319,
+   "northing": 3486992.9917
+  },
+  {
+   "label": "gulberg-liberty:3,4",
+   "lonLat": [
+    74.3499717,
+    31.518903
+   ],
+   "easting": 438282.3217,
+   "northing": 3487294.7685
+  },
+  {
+   "label": "gulberg-liberty:4,0",
+   "lonLat": [
+    74.35315,
+    31.508012
+   ],
+   "easting": 438576.9712,
+   "northing": 3486085.8549
+  },
+  {
+   "label": "gulberg-liberty:4,1",
+   "lonLat": [
+    74.35315,
+    31.5107348
+   ],
+   "easting": 438578.752,
+   "northing": 3486387.6423
+  },
+  {
+   "label": "gulberg-liberty:4,2",
+   "lonLat": [
+    74.35315,
+    31.5134575
+   ],
+   "easting": 438580.5328,
+   "northing": 3486689.4187
+  },
+  {
+   "label": "gulberg-liberty:4,3",
+   "lonLat": [
+    74.35315,
+    31.5161803
+   ],
+   "easting": 438582.3138,
+   "northing": 3486991.2063
+  },
+  {
+   "label": "gulberg-liberty:4,4",
+   "lonLat": [
+    74.35315,
+    31.518903
+   ],
+   "easting": 438584.0949,
+   "northing": 3487292.983
+  },
+  {
+   "label": "lakshmi-chowk:0,0",
+   "lonLat": [
+    74.319422,
+    31.562657
+   ],
+   "easting": 435411.8197,
+   "northing": 3492161.984
+  },
+  {
+   "label": "lakshmi-chowk:0,1",
+   "lonLat": [
+    74.319422,
+    31.5649265
+   ],
+   "easting": 435413.3838,
+   "northing": 3492413.5318
+  },
+  {
+   "label": "lakshmi-chowk:0,2",
+   "lonLat": [
+    74.319422,
+    31.567196
+   ],
+   "easting": 435414.9481,
+   "northing": 3492665.0797
+  },
+  {
+   "label": "lakshmi-chowk:0,3",
+   "lonLat": [
+    74.319422,
+    31.5694655
+   ],
+   "easting": 435416.5124,
+   "northing": 3492916.6276
+  },
+  {
+   "label": "lakshmi-chowk:0,4",
+   "lonLat": [
+    74.319422,
+    31.571735
+   ],
+   "easting": 435418.0768,
+   "northing": 3493168.1757
+  },
+  {
+   "label": "lakshmi-chowk:1,0",
+   "lonLat": [
+    74.3220725,
+    31.562657
+   ],
+   "easting": 435663.3627,
+   "northing": 3492160.423
+  },
+  {
+   "label": "lakshmi-chowk:1,1",
+   "lonLat": [
+    74.3220725,
+    31.5649265
+   ],
+   "easting": 435664.9207,
+   "northing": 3492411.9708
+  },
+  {
+   "label": "lakshmi-chowk:1,2",
+   "lonLat": [
+    74.3220725,
+    31.567196
+   ],
+   "easting": 435666.4788,
+   "northing": 3492663.5186
+  },
+  {
+   "label": "lakshmi-chowk:1,3",
+   "lonLat": [
+    74.3220725,
+    31.5694655
+   ],
+   "easting": 435668.0371,
+   "northing": 3492915.0665
+  },
+  {
+   "label": "lakshmi-chowk:1,4",
+   "lonLat": [
+    74.3220725,
+    31.571735
+   ],
+   "easting": 435669.5954,
+   "northing": 3493166.6144
+  },
+  {
+   "label": "lakshmi-chowk:2,0",
+   "lonLat": [
+    74.324723,
+    31.562657
+   ],
+   "easting": 435914.9056,
+   "northing": 3492158.8681
+  },
+  {
+   "label": "lakshmi-chowk:2,1",
+   "lonLat": [
+    74.324723,
+    31.5649265
+   ],
+   "easting": 435916.4575,
+   "northing": 3492410.4158
+  },
+  {
+   "label": "lakshmi-chowk:2,2",
+   "lonLat": [
+    74.324723,
+    31.567196
+   ],
+   "easting": 435918.0096,
+   "northing": 3492661.9635
+  },
+  {
+   "label": "lakshmi-chowk:2,3",
+   "lonLat": [
+    74.324723,
+    31.5694655
+   ],
+   "easting": 435919.5617,
+   "northing": 3492913.5114
+  },
+  {
+   "label": "lakshmi-chowk:2,4",
+   "lonLat": [
+    74.324723,
+    31.571735
+   ],
+   "easting": 435921.114,
+   "northing": 3493165.0593
+  },
+  {
+   "label": "lakshmi-chowk:3,0",
+   "lonLat": [
+    74.3273735,
+    31.562657
+   ],
+   "easting": 436166.4485,
+   "northing": 3492157.3193
+  },
+  {
+   "label": "lakshmi-chowk:3,1",
+   "lonLat": [
+    74.3273735,
+    31.5649265
+   ],
+   "easting": 436167.9943,
+   "northing": 3492408.8669
+  },
+  {
+   "label": "lakshmi-chowk:3,2",
+   "lonLat": [
+    74.3273735,
+    31.567196
+   ],
+   "easting": 436169.5403,
+   "northing": 3492660.4146
+  },
+  {
+   "label": "lakshmi-chowk:3,3",
+   "lonLat": [
+    74.3273735,
+    31.5694655
+   ],
+   "easting": 436171.0863,
+   "northing": 3492911.9624
+  },
+  {
+   "label": "lakshmi-chowk:3,4",
+   "lonLat": [
+    74.3273735,
+    31.571735
+   ],
+   "easting": 436172.6324,
+   "northing": 3493163.5102
+  },
+  {
+   "label": "lakshmi-chowk:4,0",
+   "lonLat": [
+    74.330024,
+    31.562657
+   ],
+   "easting": 436417.9913,
+   "northing": 3492155.7766
+  },
+  {
+   "label": "lakshmi-chowk:4,1",
+   "lonLat": [
+    74.330024,
+    31.5649265
+   ],
+   "easting": 436419.531,
+   "northing": 3492407.3241
+  },
+  {
+   "label": "lakshmi-chowk:4,2",
+   "lonLat": [
+    74.330024,
+    31.567196
+   ],
+   "easting": 436421.0709,
+   "northing": 3492658.8718
+  },
+  {
+   "label": "lakshmi-chowk:4,3",
+   "lonLat": [
+    74.330024,
+    31.5694655
+   ],
+   "easting": 436422.6108,
+   "northing": 3492910.4195
+  },
+  {
+   "label": "lakshmi-chowk:4,4",
+   "lonLat": [
+    74.330024,
+    31.571735
+   ],
+   "easting": 436424.1509,
+   "northing": 3493161.9673
+  },
+  {
+   "label": "kalma-chowk:0,0",
+   "lonLat": [
+    74.323463,
+    31.497548
+   ],
+   "easting": 435750.7635,
+   "northing": 3484943.0685
+  },
+  {
+   "label": "kalma-chowk:0,1",
+   "lonLat": [
+    74.323463,
+    31.5009517
+   ],
+   "easting": 435753.0911,
+   "northing": 3485320.3253
+  },
+  {
+   "label": "kalma-chowk:0,2",
+   "lonLat": [
+    74.323463,
+    31.5043555
+   ],
+   "easting": 435755.419,
+   "northing": 3485697.5934
+  },
+  {
+   "label": "kalma-chowk:0,3",
+   "lonLat": [
+    74.323463,
+    31.5077592
+   ],
+   "easting": 435757.747,
+   "northing": 3486074.8506
+  },
+  {
+   "label": "kalma-chowk:0,4",
+   "lonLat": [
+    74.323463,
+    31.511163
+   ],
+   "easting": 435760.0753,
+   "northing": 3486452.1191
+  },
+  {
+   "label": "kalma-chowk:1,0",
+   "lonLat": [
+    74.3274358,
+    31.497548
+   ],
+   "easting": 436128.0596,
+   "northing": 3484940.7476
+  },
+  {
+   "label": "kalma-chowk:1,1",
+   "lonLat": [
+    74.3274358,
+    31.5009517
+   ],
+   "easting": 436130.3735,
+   "northing": 3485318.0043
+  },
+  {
+   "label": "kalma-chowk:1,2",
+   "lonLat": [
+    74.3274358,
+    31.5043555
+   ],
+   "easting": 436132.6877,
+   "northing": 3485695.2722
+  },
+  {
+   "label": "kalma-chowk:1,3",
+   "lonLat": [
+    74.3274358,
+    31.5077592
+   ],
+   "easting": 436135.002,
+   "northing": 3486072.5293
+  },
+  {
+   "label": "kalma-chowk:1,4",
+   "lonLat": [
+    74.3274358,
+    31.511163
+   ],
+   "easting": 436137.3167,
+   "northing": 3486449.7976
+  },
+  {
+   "label": "kalma-chowk:2,0",
+   "lonLat": [
+    74.3314085,
+    31.497548
+   ],
+   "easting": 436505.346,
+   "northing": 3484938.4405
+  },
+  {
+   "label": "kalma-chowk:2,1",
+   "lonLat": [
+    74.3314085,
+    31.5009517
+   ],
+   "easting": 436507.6463,
+   "northing": 3485315.697
+  },
+  {
+   "label": "kalma-chowk:2,2",
+   "lonLat": [
+    74.3314085,
+    31.5043555
+   ],
+   "easting": 436509.9468,
+   "northing": 3485692.9648
+  },
+  {
+   "label": "kalma-chowk:2,3",
+   "lonLat": [
+    74.3314085,
+    31.5077592
+   ],
+   "easting": 436512.2475,
+   "northing": 3486070.2217
+  },
+  {
+   "label": "kalma-chowk:2,4",
+   "lonLat": [
+    74.3314085,
+    31.511163
+   ],
+   "easting": 436514.5484,
+   "northing": 3486447.4899
+  },
+  {
+   "label": "kalma-chowk:3,0",
+   "lonLat": [
+    74.3353812,
+    31.497548
+   ],
+   "easting": 436882.6323,
+   "northing": 3484936.147
+  },
+  {
+   "label": "kalma-chowk:3,1",
+   "lonLat": [
+    74.3353812,
+    31.5009517
+   ],
+   "easting": 436884.9189,
+   "northing": 3485313.4034
+  },
+  {
+   "label": "kalma-chowk:3,2",
+   "lonLat": [
+    74.3353812,
+    31.5043555
+   ],
+   "easting": 436887.2057,
+   "northing": 3485690.6711
+  },
+  {
+   "label": "kalma-chowk:3,3",
+   "lonLat": [
+    74.3353812,
+    31.5077592
+   ],
+   "easting": 436889.4927,
+   "northing": 3486067.9278
+  },
+  {
+   "label": "kalma-chowk:3,4",
+   "lonLat": [
+    74.3353812,
+    31.511163
+   ],
+   "easting": 436891.78,
+   "northing": 3486445.1959
+  },
+  {
+   "label": "kalma-chowk:4,0",
+   "lonLat": [
+    74.339354,
+    31.497548
+   ],
+   "easting": 437259.928,
+   "northing": 3484933.8671
+  },
+  {
+   "label": "kalma-chowk:4,1",
+   "lonLat": [
+    74.339354,
+    31.5009517
+   ],
+   "easting": 437262.2009,
+   "northing": 3485311.1234
+  },
+  {
+   "label": "kalma-chowk:4,2",
+   "lonLat": [
+    74.339354,
+    31.5043555
+   ],
+   "easting": 437264.474,
+   "northing": 3485688.3909
+  },
+  {
+   "label": "kalma-chowk:4,3",
+   "lonLat": [
+    74.339354,
+    31.5077592
+   ],
+   "easting": 437266.7474,
+   "northing": 3486065.6476
+  },
+  {
+   "label": "kalma-chowk:4,4",
+   "lonLat": [
+    74.339354,
+    31.511163
+   ],
+   "easting": 437269.021,
+   "northing": 3486442.9155
+  },
+  {
+   "label": "lahore-north",
+   "lonLat": [
+    74.3,
+    31.7
+   ],
+   "easting": 433666.1377,
+   "northing": 3507396.6759
+  },
+  {
+   "label": "lahore-south",
+   "lonLat": [
+    74.35,
+    31.35
+   ],
+   "easting": 438174.2443,
+   "northing": 3468574.2384
+  },
+  {
+   "label": "zone-west-edge",
+   "lonLat": [
+    72.0,
+    31.5
+   ],
+   "easting": 215047.4916,
+   "northing": 3488916.715
+  },
+  {
+   "label": "zone-east-edge",
+   "lonLat": [
+    78.0,
+    31.5
+   ],
+   "easting": 784952.5084,
+   "northing": 3488916.715
+  },
+  {
+   "label": "central-meridian",
+   "lonLat": [
+    75.0,
+    31.5
+   ],
+   "easting": 500000.0,
+   "northing": 3485016.6462
+  }
+ ]
+}

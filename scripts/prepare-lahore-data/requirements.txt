@@ -1,0 +1,5 @@
+# Development-time geographic tooling (installed into data/work/.venv, never shipped).
+# osmium = pyosmium (BSD-2-Clause), Python bindings for libosmium (BSL-1.0).
+# pyproj (MIT) wraps PROJ (MIT); used only to generate independent projection reference values.
+osmium==4.4.0
+pyproj==3.7.2
