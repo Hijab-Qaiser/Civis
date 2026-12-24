@@ -1,0 +1,11 @@
+{
+  "description": "Curated pairs of independent Wikidata landmark coordinates (CC0) and the OSM features that represent the same landmark in the region files. Pairs were matched by exact name (or the OSM wikidata tag) on 2026-12-22 against the v2 boundaries; generic place names (e.g. neighbourhoods) and items outside the region squares were excluded. Wikidata coordinates are typically approximate to tens of metres, so the tolerance checks gross misplacement (wrong projection, axis swap, wrong origin), not survey accuracy.",
+  "toleranceM": 40,
+  "checks": [
+    { "regionId": "gulberg-liberty", "qid": "Q112002470", "label": "Smart Hotel", "featureId": "osm:w800372083", "match": "name" },
+    { "regionId": "gulberg-liberty", "qid": "Q112002473", "label": "Heritage Luxury Suites", "featureId": "osm:w799759929", "match": "name" },
+    { "regionId": "lakshmi-chowk", "qid": "Q108689642", "label": "Lakshmi", "featureId": "osm:n9564940683", "match": "wikidata tag" },
+    { "regionId": "kalma-chowk", "qid": "Q6354000", "label": "Kalma Chowk Flyover", "featureId": "osm:w319028506", "match": "name" },
+    { "regionId": "kalma-chowk", "qid": "Q15983301", "label": "Kalma Underpass", "featureId": "tunnel-roads", "match": "nearest road with tunnel=*" }
+  ]
+}

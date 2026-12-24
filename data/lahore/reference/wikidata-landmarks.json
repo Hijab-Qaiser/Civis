@@ -1,0 +1,581 @@
+{
+ "source": "Wikidata (https://www.wikidata.org), CC0 1.0",
+ "fetchedAt": "2026-12-22T16:31:45.892Z",
+ "marginDeg": 0.005,
+ "regions": {
+  "gulberg-liberty": [
+   {
+    "qid": "Q111860718",
+    "label": "Park Lane Hotel Lahore",
+    "lonLat": [
+     74.34923,
+     31.50354
+    ]
+   },
+   {
+    "qid": "Q111860719",
+    "label": "Avari Xpress Gulberg",
+    "lonLat": [
+     74.346825,
+     31.520699
+    ]
+   },
+   {
+    "qid": "Q111888464",
+    "label": "Ramada by Wyndham Lahore Gulberg II",
+    "lonLat": [
+     74.356255,
+     31.522585
+    ]
+   },
+   {
+    "qid": "Q111888465",
+    "label": "The Nishat Hotel",
+    "lonLat": [
+     74.35435,
+     31.50715
+    ]
+   },
+   {
+    "qid": "Q111888470",
+    "label": "Hotel One Gulberg",
+    "lonLat": [
+     74.35459,
+     31.50756
+    ]
+   },
+   {
+    "qid": "Q112002470",
+    "label": "Smart Hotel",
+    "lonLat": [
+     74.34311,
+     31.51008
+    ]
+   },
+   {
+    "qid": "Q112002471",
+    "label": "Indigo Heights Hotel & Suites",
+    "lonLat": [
+     74.34539,
+     31.50881
+    ]
+   },
+   {
+    "qid": "Q112002472",
+    "label": "Nine Tree Luxury Hotel & Suites Lahore",
+    "lonLat": [
+     74.3478865,
+     31.5044614
+    ]
+   },
+   {
+    "qid": "Q112002473",
+    "label": "Heritage Luxury Suites",
+    "lonLat": [
+     74.34806,
+     31.509388
+    ]
+   },
+   {
+    "qid": "Q112002474",
+    "label": "Hilton Suites Lahore",
+    "lonLat": [
+     74.35027,
+     31.50736
+    ]
+   },
+   {
+    "qid": "Q112002475",
+    "label": "Oban Hotel",
+    "lonLat": [
+     74.349235,
+     31.510504
+    ]
+   },
+   {
+    "qid": "Q112002476",
+    "label": "Royaute Luxury Suites & Hotel",
+    "lonLat": [
+     74.3494,
+     31.514208
+    ]
+   },
+   {
+    "qid": "Q112002479",
+    "label": "Rose Palace Hotel",
+    "lonLat": [
+     74.35558,
+     31.52262
+    ]
+   },
+   {
+    "qid": "Q135664903",
+    "label": "Spice Bazaar",
+    "lonLat": [
+     74.355,
+     31.5188
+    ]
+   },
+   {
+    "qid": "Q3694745",
+    "label": "Gulberg",
+    "lonLat": [
+     74.3407864,
+     31.5105364
+    ]
+   },
+   {
+    "qid": "Q4705913",
+    "label": "Alamgir Tower Lahore",
+    "lonLat": [
+     74.3436,
+     31.5145
+    ]
+   },
+   {
+    "qid": "Q4870594",
+    "label": "Battle of Burki",
+    "lonLat": [
+     74.358,
+     31.52
+    ]
+   },
+   {
+    "qid": "Q49244861",
+    "label": "Q49244861",
+    "lonLat": [
+     74.353888888,
+     31.515
+    ]
+   },
+   {
+    "qid": "Q5397581",
+    "label": "Esena Foundation High School",
+    "lonLat": [
+     74.33777778,
+     31.52277778
+    ]
+   },
+   {
+    "qid": "Q5472738",
+    "label": "Fortress Stadium",
+    "lonLat": [
+     74.358055555,
+     31.509166666
+    ]
+   },
+   {
+    "qid": "Q6473347",
+    "label": "Lahore City Cricket Association Ground",
+    "lonLat": [
+     74.33598141,
+     31.512901216
+    ]
+   },
+   {
+    "qid": "Q7939427",
+    "label": "Vogue Towers",
+    "lonLat": [
+     74.3499,
+     31.5088
+    ]
+   },
+   {
+    "qid": "Q85812075",
+    "label": "United Christian Hospital, Lahore",
+    "lonLat": [
+     74.340419,
+     31.509009
+    ]
+   }
+  ],
+  "lakshmi-chowk": [
+   {
+    "qid": "Q108689642",
+    "label": "Lakshmi",
+    "lonLat": [
+     74.3272157,
+     31.5686224
+    ]
+   },
+   {
+    "qid": "Q111125366",
+    "label": "Lahore Backpackers",
+    "lonLat": [
+     74.3186503,
+     31.5617278
+    ]
+   },
+   {
+    "qid": "Q111401634",
+    "label": "Four Points by Sheraton Lahore",
+    "lonLat": [
+     74.329713,
+     31.561365
+    ]
+   },
+   {
+    "qid": "Q133751729",
+    "label": "Barkat Ali Islamia Hall",
+    "lonLat": [
+     74.32244,
+     31.57592
+    ]
+   },
+   {
+    "qid": "Q139856301",
+    "label": "Chajju Da Chaubara",
+    "lonLat": [
+     74.315916666,
+     31.571444444
+    ]
+   },
+   {
+    "qid": "Q15227801",
+    "label": "Ichhra",
+    "lonLat": [
+     74.31611111,
+     31.56666667
+    ]
+   },
+   {
+    "qid": "Q28771629",
+    "label": "2017 Lahore suicide bombing",
+    "lonLat": [
+     74.324,
+     31.559
+    ]
+   },
+   {
+    "qid": "Q30263974",
+    "label": "Urban Unit",
+    "lonLat": [
+     74.332874,
+     31.563177
+    ]
+   },
+   {
+    "qid": "Q30281875",
+    "label": "Institute of Molecular Sciences and Bioinformatics",
+    "lonLat": [
+     74.322659,
+     31.568962
+    ]
+   },
+   {
+    "qid": "Q30588039",
+    "label": "WAPDA House",
+    "lonLat": [
+     74.32589444,
+     31.55905556
+    ]
+   },
+   {
+    "qid": "Q3695615",
+    "label": "Sacred Heart Cathedral",
+    "lonLat": [
+     74.317222222,
+     31.565277777
+    ]
+   },
+   {
+    "qid": "Q4699382",
+    "label": "Aiwan-e-Iqbal",
+    "lonLat": [
+     74.330166666,
+     31.56075
+    ]
+   },
+   {
+    "qid": "Q4751726",
+    "label": "Anarkali Bazaar",
+    "lonLat": [
+     74.31611111,
+     31.56666667
+    ]
+   },
+   {
+    "qid": "Q5052208",
+    "label": "Cathedral Church of Resurrection",
+    "lonLat": [
+     74.31747,
+     31.565388
+    ]
+   },
+   {
+    "qid": "Q5074348",
+    "label": "Charing Cross, Lahore",
+    "lonLat": [
+     74.324,
+     31.559
+    ]
+   },
+   {
+    "qid": "Q5243020",
+    "label": "Dayal Singh College, Lahore",
+    "lonLat": [
+     74.3247,
+     31.5693
+    ]
+   },
+   {
+    "qid": "Q5431864",
+    "label": "Faletti's Hotel, Lahore",
+    "lonLat": [
+     74.32777778,
+     31.56138889
+    ]
+   },
+   {
+    "qid": "Q558496",
+    "label": "Alhamra Arts Council",
+    "lonLat": [
+     74.3290015,
+     31.5582766
+    ]
+   },
+   {
+    "qid": "Q6082637",
+    "label": "Islamic Summit Minar",
+    "lonLat": [
+     74.3251,
+     31.5603
+    ]
+   },
+   {
+    "qid": "Q6405231",
+    "label": "St. Anthony's Church",
+    "lonLat": [
+     74.32646667,
+     31.564375
+    ]
+   },
+   {
+    "qid": "Q6469916",
+    "label": "Lady Aitchison Hospital",
+    "lonLat": [
+     74.31666667,
+     31.56666667
+    ]
+   },
+   {
+    "qid": "Q65939940",
+    "label": "Shahdin Manzil, Lahore",
+    "lonLat": [
+     74.32383,
+     31.55949
+    ]
+   },
+   {
+    "qid": "Q6783736",
+    "label": "Masonic Temple",
+    "lonLat": [
+     74.324525,
+     31.55916667
+    ]
+   },
+   {
+    "qid": "Q6801837",
+    "label": "Shab Bhar Mosque",
+    "lonLat": [
+     74.3176,
+     31.5753
+    ]
+   },
+   {
+    "qid": "Q6801883",
+    "label": "Masjid-e-Shuhda",
+    "lonLat": [
+     74.31984,
+     31.56145
+    ]
+   },
+   {
+    "qid": "Q6897301",
+    "label": "Mominpura Graveyard",
+    "lonLat": [
+     74.3159,
+     31.5644
+    ]
+   },
+   {
+    "qid": "Q7267727",
+    "label": "Qila Gujar Singh",
+    "lonLat": [
+     74.33333333,
+     31.56666667
+    ]
+   },
+   {
+    "qid": "Q7496885",
+    "label": "Shimla Hill",
+    "lonLat": [
+     74.33333333,
+     31.56666667
+    ]
+   }
+  ],
+  "kalma-chowk": [
+   {
+    "qid": "Q111961517",
+    "label": "Punjab Institute of Language, Art, and Culture",
+    "lonLat": [
+     74.329543,
+     31.514245
+    ]
+   },
+   {
+    "qid": "Q112002467",
+    "label": "Grand Palm Hotel",
+    "lonLat": [
+     74.328536,
+     31.511308
+    ]
+   },
+   {
+    "qid": "Q112002470",
+    "label": "Smart Hotel",
+    "lonLat": [
+     74.34311,
+     31.51008
+    ]
+   },
+   {
+    "qid": "Q1490881",
+    "label": "Gaddafi Stadium",
+    "lonLat": [
+     74.333333,
+     31.513333
+    ]
+   },
+   {
+    "qid": "Q15983301",
+    "label": "Kalma Underpass",
+    "lonLat": [
+     74.331527,
+     31.504382
+    ]
+   },
+   {
+    "qid": "Q16827657",
+    "label": "FIFA House Lahore",
+    "lonLat": [
+     74.331944444,
+     31.510833333
+    ]
+   },
+   {
+    "qid": "Q2741438",
+    "label": "Punjab Stadium",
+    "lonLat": [
+     74.331944,
+     31.510833
+    ]
+   },
+   {
+    "qid": "Q29563791",
+    "label": "Lahore Velodrome",
+    "lonLat": [
+     74.33007,
+     31.511995
+    ]
+   },
+   {
+    "qid": "Q34709896",
+    "label": "Ichhra Distributary",
+    "lonLat": [
+     74.327777777,
+     31.497222222
+    ]
+   },
+   {
+    "qid": "Q3694745",
+    "label": "Gulberg",
+    "lonLat": [
+     74.3407864,
+     31.5105364
+    ]
+   },
+   {
+    "qid": "Q4705913",
+    "label": "Alamgir Tower Lahore",
+    "lonLat": [
+     74.3436,
+     31.5145
+    ]
+   },
+   {
+    "qid": "Q48724699",
+    "label": "Quaid e Azam International Cycling Velodrome",
+    "lonLat": [
+     74.330002,
+     31.511966
+    ]
+   },
+   {
+    "qid": "Q543259",
+    "label": "2009 attack on the Sri Lanka national cricket team",
+    "lonLat": [
+     74.3334,
+     31.5134
+    ]
+   },
+   {
+    "qid": "Q61930771",
+    "label": "Shirkat Gah",
+    "lonLat": [
+     74.329655,
+     31.502232
+    ]
+   },
+   {
+    "qid": "Q6354000",
+    "label": "Kalma Chowk Flyover",
+    "lonLat": [
+     74.33138889,
+     31.50416667
+    ]
+   },
+   {
+    "qid": "Q6473347",
+    "label": "Lahore City Cricket Association Ground",
+    "lonLat": [
+     74.33598141,
+     31.512901216
+    ]
+   },
+   {
+    "qid": "Q6930858",
+    "label": "Mubarak Center",
+    "lonLat": [
+     74.328055555,
+     31.509166666
+    ]
+   },
+   {
+    "qid": "Q6973390",
+    "label": "National Hockey Stadium, Lahore",
+    "lonLat": [
+     74.335,
+     31.511111
+    ]
+   },
+   {
+    "qid": "Q70023813",
+    "label": "Nishtar Park Sports Gymnasium",
+    "lonLat": [
+     74.333828823,
+     31.513018572
+    ]
+   },
+   {
+    "qid": "Q85812075",
+    "label": "United Christian Hospital, Lahore",
+    "lonLat": [
+     74.340419,
+     31.509009
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@civis/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Framework-independent simulation engine for Civis (no React, no Three.js).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "proj4": "^2.23.0"
+  }
+}

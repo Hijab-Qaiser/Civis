@@ -1,0 +1,311 @@
+{
+ "regionId": "kalma-chowk",
+ "datasetVersion": "lahore-osm-20261221-v2",
+ "zones": [
+  {
+   "id": "kalma-chowk-zone-a",
+   "name": "Intervention zone A",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    250.5,
+    574.5,
+    349.5,
+    574.5,
+    349.5,
+    475.5,
+    250.5,
+    475.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-b",
+   "name": "Intervention zone B",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    75.5,
+    624.5,
+    174.5,
+    624.5,
+    174.5,
+    525.5,
+    75.5,
+    525.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-c",
+   "name": "Intervention zone C",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    625.5,
+    -200.5,
+    724.5,
+    -200.5,
+    724.5,
+    -299.5,
+    625.5,
+    -299.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-d",
+   "name": "Intervention zone D",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    150.5,
+    274.5,
+    249.5,
+    274.5,
+    249.5,
+    175.5,
+    150.5,
+    175.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-e",
+   "name": "Intervention zone E",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    -424.5,
+    74.5,
+    -325.5,
+    74.5,
+    -325.5,
+    -24.5,
+    -424.5,
+    -24.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-f",
+   "name": "Intervention zone F",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    250.5,
+    -350.5,
+    349.5,
+    -350.5,
+    349.5,
+    -449.5,
+    250.5,
+    -449.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-g",
+   "name": "Intervention zone G",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    -324.5,
+    -525.5,
+    -225.5,
+    -525.5,
+    -225.5,
+    -624.5,
+    -324.5,
+    -624.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-h",
+   "name": "Intervention zone H",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    50.5,
+    -400.5,
+    149.5,
+    -400.5,
+    149.5,
+    -499.5,
+    50.5,
+    -499.5
+   ],
+   "areaM2": 9801,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-i",
+   "name": "Intervention zone I",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    325.5,
+    -0.5,
+    399.5,
+    -0.5,
+    399.5,
+    -74.5,
+    325.5,
+    -74.5
+   ],
+   "areaM2": 5476,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  },
+  {
+   "id": "kalma-chowk-zone-j",
+   "name": "Intervention zone J",
+   "kinds": [
+    "large",
+    "general"
+   ],
+   "polygon": [
+    275.5,
+    124.5,
+    349.5,
+    124.5,
+    349.5,
+    50.5,
+    275.5,
+    50.5
+   ],
+   "areaM2": 5476,
+   "fictional": true,
+   "note": "Fictional intervention zone for gameplay. No buildings, roads, water or parks are mapped here in OpenStreetMap; this does not mean the land is vacant or available for development."
+  }
+ ],
+ "proposedRoads": [
+  {
+   "id": "kalma-chowk-link-1",
+   "name": "Proposed link 1",
+   "fromNode": 26,
+   "toNode": 184,
+   "polyline": [
+    226.86,
+    -713.21,
+    212.2,
+    -649.69
+   ],
+   "lengthM": 65.2,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 1209,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "kalma-chowk-link-2",
+   "name": "Proposed link 2",
+   "fromNode": 20,
+   "toNode": 151,
+   "polyline": [
+    322.87,
+    199.47,
+    385.29,
+    168.14
+   ],
+   "lengthM": 69.8,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 1019,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "kalma-chowk-link-3",
+   "name": "Proposed link 3",
+   "fromNode": 139,
+   "toNode": 325,
+   "polyline": [
+    375.35,
+    524.96,
+    377.99,
+    585.05
+   ],
+   "lengthM": 60.1,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 709,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "kalma-chowk-link-4",
+   "name": "Proposed link 4",
+   "fromNode": 345,
+   "toNode": 456,
+   "polyline": [
+    699.33,
+    -449.05,
+    673.18,
+    -579.23
+   ],
+   "lengthM": 132.8,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 890,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  },
+  {
+   "id": "kalma-chowk-link-5",
+   "name": "Proposed link 5",
+   "fromNode": 21,
+   "toNode": 149,
+   "polyline": [
+    482.92,
+    394.57,
+    508.4,
+    301.92
+   ],
+   "lengthM": 96.1,
+   "roadClass": "residential",
+   "currentNetworkDistanceM": 584,
+   "fictional": true,
+   "note": "Fictional proposed link for gameplay. It is not a real or planned road; its route avoids mapped buildings, water and railways."
+  }
+ ],
+ "restricted": {
+  "landUse": [
+   "religious"
+  ],
+  "greenCategories": [
+   "cemetery"
+  ]
+ }
+}
