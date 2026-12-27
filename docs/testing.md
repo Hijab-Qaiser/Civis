@@ -48,7 +48,7 @@ contains the scripted scenario player (`playScenario`).
 |---|---|
 | `apps/web/src/**/*.test.ts(x)` | Autosave, screens, stores, geometry and effects, over the real engine and map data |
 | `apps/web/e2e/regression.spec.ts` | All three regions: new game, reload, build, reload, win, report, and the earlier city kept. The winning positions come from the engine's scripted player (`tools/winning-saves.ts`) |
-| `apps/web/e2e/accessibility.spec.ts` | axe checks for WCAG 2.2 A and AA on every screen, at desktop and phone size |
+| `apps/web/e2e/accessibility.spec.ts` | axe checks for WCAG 2.2 A and AA on every screen, at desktop and phone size, also with every expandable section open |
 | `apps/web/e2e/*.spec.ts` (others) | Building, moving, upgrading, undo, the Workshop, overlays, saves, the report card, the tour, and the draw-call budget |
 | `apps/web/e2e-hosting/` | The shipped files in a sub-path, without a fallback rule, under a Content-Security-Policy like Embarko's |
 

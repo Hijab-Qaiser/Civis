@@ -5,7 +5,7 @@
 import type { GraphicsQuality } from '../stores/settings.ts';
 
 /** The studio colour behind the city (also shown before the 3D view loads). */
-export const SCENE_BACKGROUND = '#101219';
+export const SCENE_BACKGROUND = '#131110';
 
 export type QualityTier = 'low' | 'medium' | 'high';
 

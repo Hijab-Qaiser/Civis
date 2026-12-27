@@ -8,12 +8,12 @@ import type { ChangeSet, Effect, GameState, InfrastructureCategory, Infrastructu
 import { appendRibbon, nodeRoadIndex, roadSurface } from './roads.ts';
 
 export const CATEGORY_COLORS: Readonly<Record<InfrastructureCategory, string>> = {
-  environment: '#b3e7d2',
-  'renewable-energy': '#b3e7d2',
-  transportation: '#a9cef5',
-  'water-management': '#a9cef5',
-  accessibility: '#c9b8f5',
-  'public-facilities': '#c9b8f5',
+  environment: '#b5dfca',
+  'renewable-energy': '#b5dfca',
+  transportation: '#aecbe8',
+  'water-management': '#aecbe8',
+  accessibility: '#cbbdec',
+  'public-facilities': '#cbbdec',
 };
 
 export interface CoverageCircle {
@@ -102,7 +102,7 @@ export function coverageOf(state: Pick<GameState, 'infrastructure'>, region: Pic
 
 /** Colour for a simulated hotspot's flood exposure (0–1): soft blue when coping, pink when not. */
 export function exposureColor(exposure: number): string {
-  return exposure >= 0.5 ? '#f4bbd0' : exposure >= 0.2 ? '#c9b8f5' : '#a9cef5';
+  return exposure >= 0.5 ? '#f0bcc8' : exposure >= 0.2 ? '#cbbdec' : '#aecbe8';
 }
 
 export function exposureLabel(exposure: number): string {

@@ -3,7 +3,7 @@ import { Color, ConeGeometry, CylinderGeometry, IcosahedronGeometry, InstancedMe
 import type { TreeInstances } from '../geometry/trees.ts';
 import type { CityMaterials } from '../materials.ts';
 
-const CANOPY_TONES = ['#8fb47a', '#7fa96e', '#9cbd84'].map((c) => new Color(c));
+const CANOPY_TONES = ['#83a077', '#73936a', '#91ab82'].map((c) => new Color(c));
 
 /**
  * Decorative trees (positions are illustrative; the green areas are mapped). Two instanced

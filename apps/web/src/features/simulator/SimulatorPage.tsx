@@ -2,8 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import type { GameState, TurnReport } from '@civis/engine';
 import { ArrowLeft, FileText, Hammer, Layers, List, Target, X, type LucideIcon } from 'lucide-react';
 import { RequireGame } from '../../components/RequireGame.tsx';
-import { MapAttribution, SimulationDisclosure } from '../../components/Attribution.tsx';
-import { Wordmark } from '../../design-system/Wordmark.tsx';
+import { MapAttribution, SimulationNote } from '../../components/Attribution.tsx';
 import { IconButton } from '../../design-system/Button.tsx';
 import { useEngine } from '../../engine-adapter/engine-context.tsx';
 import { useRegionRenderData } from '../../engine-adapter/use-region.ts';
@@ -26,8 +25,8 @@ import { InfrastructureInspector } from './build/InfrastructureInspector.tsx';
 import { commitBuild, useBuildPreview } from './build/build-actions.ts';
 import { MetricsStrip } from './hud/MetricsStrip.tsx';
 import { ObjectivesPanel } from './hud/ObjectivesPanel.tsx';
-import { EndTurnButton, ResetCityButton, ResetCityDialog, TurnSummary, UndoRedo, useUndoShortcuts } from './hud/TurnControls.tsx';
-import { DesktopActions, EventBanner, GameMenu, ImpactLink, useRecordFinishedGame, WorkshopLink } from './hud/GameActions.tsx';
+import { EndTurnButton, ResetCityDialog, TurnSummary, UndoRedo, useUndoShortcuts } from './hud/TurnControls.tsx';
+import { EventBanner, GameMenu, ImpactLink, useRecordFinishedGame, WorkshopLink } from './hud/GameActions.tsx';
 import { AnalysisBar, AnalysisLegend } from './analysis/AnalysisOverlays.tsx';
 import { Tutorial } from '../onboarding/Tutorial.tsx';
 import { captureCity } from '../../stores/snapshot.ts';
@@ -43,27 +42,59 @@ const LEFT_PANELS: readonly { id: LeftPanel; label: string; icon: LucideIcon; to
   { id: 'build', label: 'Build', icon: Hammer, tour: 'build' },
   { id: 'objectives', label: 'Goals', icon: Target, tour: 'goals' },
   { id: 'features', label: 'Map features', icon: List },
-  { id: 'legend', label: 'Legend and layers', icon: Layers },
+  { id: 'legend', label: 'Layers', icon: Layers },
 ];
 
 /**
  * Panels float over the map on desktop and become bottom sheets on small screens (above the
  * dock), so the map stays visible and every control is within thumb reach.
  */
-const SHEET = 'panel fixed inset-x-0 bottom-[4.25rem] z-30 flex max-h-[min(60dvh,34rem)] flex-col rounded-b-none p-4 md:absolute md:inset-x-auto md:bottom-auto md:max-h-[calc(100%-9rem)] md:w-[340px] md:rounded-b-2xl';
+const SHEET =
+  'panel panel-in panel-in-sheet fixed inset-x-0 bottom-[4.25rem] z-30 flex max-h-[min(62dvh,36rem)] flex-col rounded-b-none! rounded-t-3xl! p-5 pt-6 md:absolute md:inset-x-auto md:bottom-auto md:max-h-[calc(100%-10rem)] md:w-[340px] md:rounded-3xl! md:pt-5';
+
+/** The grip on a phone sheet: drag it down, or tap it, to put the sheet away. */
+function Grip({ onClose }: { onClose: () => void }) {
+  const from = useRef<number | null>(null);
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-x-16 top-0 z-10 flex h-7 touch-none items-start justify-center pt-2.5 md:hidden"
+      onPointerDown={(e) => {
+        from.current = e.clientY;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        const sheet = e.currentTarget.parentElement;
+        if (from.current !== null && sheet) sheet.style.translate = `0 ${Math.max(0, e.clientY - from.current)}px`;
+      }}
+      onPointerUp={(e) => {
+        const sheet = e.currentTarget.parentElement;
+        const moved = e.clientY - (from.current ?? e.clientY);
+        from.current = null;
+        if (sheet) sheet.style.translate = '';
+        if (Math.abs(moved) < 4 || moved > 56) onClose();
+      }}
+    >
+      <span className="h-1 w-9 rounded-full bg-ink/25" />
+    </div>
+  );
+}
 
 const isSmallScreen = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
 
 function Sheet({ children, onClose, closeLabel, className }: { children: ReactNode; onClose: () => void; closeLabel: string; className?: string }) {
   return (
     <div className={cx(SHEET, className)}>
-      <div className="absolute right-2 top-2 z-10">
+      <Grip onClose={onClose} />
+      <div className="absolute right-3 top-3 z-10">
         <IconButton icon={X} label={closeLabel} onClick={onClose} />
       </div>
       {children}
     </div>
   );
 }
+
+const Rule = () => <div aria-hidden className="mx-2.5 my-1 h-px bg-line" />;
 
 function Simulator({ state }: { state: GameState }) {
   const engine = useEngine();
@@ -147,50 +178,41 @@ function Simulator({ state }: { state: GameState }) {
         {MAP_KEYBOARD_HELP}. Every mapped feature is also listed in Map features.
       </p>
 
-      {/* Top bar */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-2 md:p-3">
-        <div className="flex items-start gap-2">
-          <div className="panel pointer-events-auto flex min-w-0 items-center gap-1 py-1 pl-1 pr-3">
-            <a href={href('/scenarios')} aria-label="Back to scenarios" className="inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] text-muted hover:bg-white/5 hover:text-ink">
+      {/* Top bar: where you are, how the city is doing, and what time it is. */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-2 md:p-4">
+        <div className="flex items-start justify-between gap-2 md:gap-3">
+          <div className="panel pointer-events-auto flex h-14 min-w-0 items-center pl-1 pr-3 md:pl-1.5 md:pr-5 xl:min-w-52">
+            <a href={href('/scenarios')} aria-label="Back to challenges" title="Back to challenges" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-ink/[0.07] hover:text-ink">
               <ArrowLeft aria-hidden className="size-[18px]" />
             </a>
-            <a href={href('/')} aria-label="Civis home" className="hidden shrink-0 lg:block">
-              <Wordmark size="sm" />
-            </a>
-            <div className="ml-1 min-w-0 lg:ml-2">
-              <h1 data-route-focus tabIndex={-1} className="truncate text-sm font-semibold outline-none">
+            <div className="min-w-0 md:ml-1">
+              <h1 data-route-focus tabIndex={-1} className="truncate text-[15px] leading-tight outline-none">
                 {title}
               </h1>
               <p className="truncate text-[12px] text-muted">
-                {region.name}, Lahore
-                {state.mode === 'scenario' ? ` · ${humanize(state.difficulty)}` : ''}
+                {region.name.split(' – ')[0]}
+                <span className="sr-only">, Lahore{state.mode === 'scenario' ? ` · ${humanize(state.difficulty)}` : ''}</span>
               </p>
             </div>
           </div>
-          <MetricsStrip state={state} className="hidden min-w-0 flex-1 justify-center xl:flex xl:flex-col xl:items-center" />
-          <div className="flex-1 xl:hidden" />
-          <div className="panel pointer-events-auto relative z-30 flex items-center gap-1 py-1 pl-3 pr-1">
-            <dl className="flex items-center gap-3 pr-1">
+          <MetricsStrip state={state} className="hidden min-w-0 xl:flex xl:flex-col xl:items-center" />
+          <div className="panel pointer-events-auto relative z-30 flex h-14 items-center gap-2 pl-3.5 pr-1 md:gap-4 md:pl-5 md:pr-1.5">
+            <dl className="flex items-center gap-3 md:gap-5">
               <div>
-                <dt className="text-[11px] text-faint">Turn</dt>
-                <dd className="num text-sm font-medium">
+                <dt className="text-[11px] text-muted">Turn</dt>
+                <dd className="num mt-0.5 text-[15px] font-medium leading-none">
                   {state.turn}
-                  {state.maxTurns !== null ? <span className="text-muted">/{state.maxTurns}</span> : null}
+                  {state.maxTurns !== null ? <span className="font-normal text-muted">/{state.maxTurns}</span> : null}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] text-faint">Budget</dt>
-                <dd className="num whitespace-nowrap text-sm font-medium text-mint">{budget}</dd>
+                <dt className="text-[11px] text-muted">Budget</dt>
+                <dd className="num mt-0.5 whitespace-nowrap text-[15px] font-medium leading-none">{budget}</dd>
               </div>
             </dl>
-            <span className="hidden items-center md:inline-flex">
-              <ImpactLink state={state} />
-              <DesktopActions state={state} scenarioName={scenarioName} />
-              <ResetCityButton />
-            </span>
-            <span className="flex items-center md:hidden">
+            <span className="-ml-1 flex items-center md:hidden">
               <WorkshopLink />
-              <GameMenu state={state} scenarioName={scenarioName} onReset={() => setResetOpen(true)} />
+              <GameMenu state={state} scenarioName={scenarioName} onReset={() => setResetOpen(true)} onLayers={() => openLeft('legend')} />
             </span>
             {/* On phones End turn lives in the bottom dock. */}
             <span className="hidden md:inline-flex">
@@ -205,26 +227,31 @@ function Simulator({ state }: { state: GameState }) {
             <a
               href={href('/report')}
               onClick={() => captureCity(gameKey(state), state.turn)}
-              className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-xl bg-mint px-4 text-sm font-medium text-midnight shadow-panel hover:bg-[#c6efde]"
+              className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-midnight shadow-panel hover:bg-white"
             >
               <FileText aria-hidden className="size-4" />
-              {state.status === 'completed' ? 'Challenge complete: see your city report' : 'Challenge over: see your city report'}
+              View your report
             </a>
           ) : null}
         </div>
       </header>
 
       {/* Desktop rail */}
-      <nav aria-label="Panels" className="panel absolute left-3 top-[9.5rem] z-20 hidden flex-col p-1 md:flex xl:top-[5rem]">
+      <nav aria-label="Panels" className="panel absolute left-4 top-[9.75rem] z-20 hidden flex-col rounded-full! p-1 md:flex xl:top-[5.75rem]">
         {LEFT_PANELS.map((p) => (
           <IconButton key={p.id} icon={p.icon} label={p.label} pressed={panels[p.id]} data-tour={p.tour} onClick={() => openLeft(p.id)} />
         ))}
-        <div className="my-1 h-px bg-line" />
+        <Rule />
+        <WorkshopLink />
+        <ImpactLink state={state} />
+        <Rule />
         <UndoRedo className="flex-col" />
+        <Rule />
+        <GameMenu side="right" state={state} scenarioName={scenarioName} onReset={() => setResetOpen(true)} />
       </nav>
 
       {leftOpen ? (
-        <Sheet onClose={closeLeft} closeLabel="Close the panel" className={cx('md:left-[4.25rem] md:top-[9.5rem] xl:top-[5rem]', rightContent && 'max-md:hidden')}>
+        <Sheet onClose={closeLeft} closeLabel="Close the panel" className={cx('panel-in-left md:left-[5.25rem] md:top-[9.75rem] xl:top-[5.75rem]', rightContent && 'max-md:hidden')}>
           {leftOpen === 'build' ? <BuildMenu state={state} className="flex min-h-0 flex-1 flex-col" onChosen={() => isSmallScreen() && togglePanel('build', false)} /> : null}
           {leftOpen === 'objectives' ? <ObjectivesPanel state={state} className="flex min-h-0 flex-1 flex-col" /> : null}
           {leftOpen === 'features' ? <FeatureList region={region} index={index} className="flex min-h-0 flex-1 flex-col" /> : null}
@@ -233,39 +260,40 @@ function Simulator({ state }: { state: GameState }) {
       ) : null}
 
       {rightContent ? (
-        <div className={cx(SHEET, 'overflow-y-auto md:right-[4.5rem] md:top-[9.5rem] xl:top-[5rem]')}>
+        <div key={rightContent} className={cx(SHEET, 'panel-in-right overflow-y-auto md:right-[5.25rem] md:top-[9.75rem] xl:top-[5.75rem]')}>
+          <Grip onClose={() => (rightContent === 'placement' ? useBuild.getState().cancel() : useMapUi.getState().select(null))} />
           {rightContent === 'placement' ? <PlacementCard state={state} data={data} /> : null}
           {rightContent === 'infrastructure' ? <InfrastructureInspector state={state} /> : null}
           {rightContent === 'feature' ? <FeatureInspector index={index} /> : null}
         </div>
       ) : null}
 
-      <CameraControls gridConvergenceDeg={region.crs.gridConvergenceDeg} className="absolute right-2 top-[9.5rem] z-20 max-md:top-[8.25rem] md:right-3 xl:top-[5rem]" />
+      <CameraControls gridConvergenceDeg={region.crs.gridConvergenceDeg} className="absolute right-2 top-[9.75rem] z-20 max-md:top-[8.5rem] md:right-4 xl:top-[5.75rem]" />
 
       {/* Mobile dock */}
-      <nav aria-label="Game controls" className="panel fixed inset-x-2 bottom-2 z-40 flex items-center justify-between gap-1 p-1 md:hidden">
+      <nav aria-label="Game controls" className="panel fixed inset-x-0 bottom-0 z-40 flex h-[4.25rem] items-center justify-between gap-0.5 rounded-none! px-2 md:hidden">
         {LEFT_PANELS.slice(0, 3).map((p) => (
-          <button key={p.id} type="button" aria-pressed={panels[p.id]} data-tour={p.tour} onClick={() => openLeft(p.id)} className="flex min-h-12 min-w-12 flex-1 flex-col items-center justify-center rounded-lg text-[10px] text-muted aria-pressed:bg-white/[0.08] aria-pressed:text-ink">
+          <button key={p.id} type="button" aria-pressed={panels[p.id]} data-tour={p.tour} onClick={() => openLeft(p.id)} className="flex min-h-12 min-w-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] text-muted aria-pressed:bg-ink/[0.1] aria-pressed:text-ink">
             <p.icon aria-hidden className="size-[18px]" />
             {p.id === 'features' ? 'Places' : p.label}
           </button>
         ))}
         <UndoRedo />
-        <EndTurnButton state={state} onReport={setReport} className="h-12 px-3" />
+        <EndTurnButton state={state} onReport={setReport} className="ml-1 h-12 px-4" />
       </nav>
 
       {/* Analysis overlays: chips above the dock on phones, bottom centre on desktop. */}
-      <div className={cx('pointer-events-none absolute inset-x-2 bottom-[4.5rem] z-20 flex flex-col items-center gap-2 md:inset-x-auto md:bottom-14 md:left-1/2 md:-translate-x-1/2', (leftOpen || rightContent) && 'max-md:hidden')}>
-        {analysis ? <AnalysisLegend state={state} data={data} className="pointer-events-auto mb-9 max-h-[38dvh] max-w-full overflow-y-auto md:hidden" /> : null}
+      <div className={cx('pointer-events-none absolute inset-x-2 bottom-[6.75rem] z-20 flex flex-col items-center gap-2 md:inset-x-auto md:bottom-4 md:left-1/2 md:-translate-x-1/2', (leftOpen || rightContent) && 'max-md:hidden')}>
+        {analysis ? <AnalysisLegend state={state} data={data} className="pointer-events-auto max-h-[38dvh] max-w-full overflow-y-auto md:hidden" /> : null}
         <AnalysisBar className="pointer-events-auto max-w-full" />
       </div>
-      {analysis ? <AnalysisLegend state={state} data={data} className="absolute bottom-14 left-3 z-20 hidden max-h-[calc(100%-16rem)] overflow-y-auto md:block lg:bottom-24 lg:max-h-[calc(100%-18rem)]" /> : null}
+      {analysis ? <AnalysisLegend state={state} data={data} className={cx('absolute left-[5.25rem] top-[9.75rem] z-20 hidden max-h-[calc(100%-14rem)] overflow-y-auto md:block xl:top-[5.75rem]', leftOpen && 'md:left-[27.25rem]')} /> : null}
 
-      <footer className="pointer-events-none absolute inset-x-0 bottom-[8.25rem] z-30 flex items-end justify-between gap-4 p-3 md:bottom-0">
-        <SimulationDisclosure className="pointer-events-auto hidden max-w-xl rounded-lg bg-midnight/70 px-2.5 py-1.5 backdrop-blur lg:block" />
-        <div className="pointer-events-auto ml-auto flex flex-col items-end gap-2">
-          <PerfOverlay />
-          <MapAttribution className="bg-midnight/70 backdrop-blur" />
+      <footer className="pointer-events-none absolute inset-x-0 bottom-[4.25rem] z-10 flex flex-col items-end gap-2 p-2 md:bottom-0 md:p-4">
+        <PerfOverlay />
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-midnight/80 px-3 py-1">
+          <SimulationNote />
+          <MapAttribution className="px-0" />
         </div>
       </footer>
 

@@ -62,9 +62,10 @@ test('design a bus station, explode it, save it and build it in the city', async
 
   await page.getByRole('link', { name: /Workshop/ }).first().click();
   await expect(page).toHaveURL(/#\/workshop$/);
-  await page.getByRole('listitem').filter({ hasText: 'Bus station base' }).getByRole('button', { name: 'Design from this base' }).click();
+  await page.getByRole('button', { name: 'Design a bus station' }).click();
 
   const parts = page.getByRole('region', { name: 'Components' });
+  const category = (name: string) => parts.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
   const issues = page.getByRole('list', { name: 'Design issues' });
   await expect(issues).toContainText('needs a material component');
   await expect(page.getByRole('button', { name: 'Place in city' })).toBeDisabled();
@@ -72,17 +73,23 @@ test('design a bus station, explode it, save it and build it in the city', async
   // Assemble with buttons; single-choice categories switch rather than stack.
   await parts.getByRole('button', { name: 'Add Standard reinforced concrete' }).click();
   await parts.getByRole('button', { name: 'Switch to Low-carbon brick' }).click();
+  await category('Roof');
   await parts.getByRole('button', { name: 'Add Cool reflective roof' }).click();
+  await category('Energy');
   await parts.getByRole('button', { name: 'Add Solar panels' }).click();
+  await category('Access');
   await parts.getByRole('button', { name: 'Add Accessibility ramp' }).click();
-  await expect(page.getByText('Complete: this design can be built.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Design statistics' }).getByText('Ready to build')).toBeVisible();
 
   // Drag a component from the palette onto the 3D stage.
   const stage = page.getByRole('img', { name: /3D model/ });
+  await category('Extras');
   await parts.getByText('Shade trees', { exact: true }).dragTo(stage);
   await expect(parts.getByRole('button', { name: 'Remove Shade trees' })).toBeVisible();
 
   // An incompatible component is refused with the engine's reason (green roof vs solar panels).
+  await category('Roof');
+  await expect(parts.getByText('Green roof', { exact: true })).toBeVisible();
   await expect(parts.getByRole('button', { name: 'Switch to Green roof' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Exploded view' }).click();
@@ -95,7 +102,7 @@ test('design a bus station, explode it, save it and build it in the city', async
 
   const name = page.getByRole('textbox', { name: 'Design name' });
   await name.fill('Kalma solar bus stop');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Save design' }).click();
   await expect.poll(async () => (await state(page)).blueprints.length).toBe(1);
   const saved = (await state(page)).blueprints[0]!;
   expect(saved.name).toBe('Kalma solar bus stop');
@@ -103,9 +110,10 @@ test('design a bus station, explode it, save it and build it in the city', async
   expect(saved.components.map((c) => c.componentId).sort()).toEqual(['access-ramp', 'amenity-shade-trees', 'energy-solar', 'mat-low-carbon-brick', 'roof-cool']);
 
   // Edit and save again: the version increases.
+  await category('Energy');
   await parts.getByRole('button', { name: 'Add LED lighting and controls' }).click();
   await expect(page.getByText('Unsaved changes')).toBeVisible();
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Save design' }).click();
   await expect.poll(async () => (await state(page)).blueprints[0]!.version).toBe(2);
 
   // Place it in the city.
@@ -172,9 +180,10 @@ test.describe('phone-sized screen', () => {
 
     await page.getByRole('link', { name: 'Infrastructure Workshop' }).click();
     await expect(page).toHaveURL(/#\/workshop$/);
-    await page.getByRole('listitem').filter({ hasText: 'Park pavilion base' }).getByRole('button', { name: 'Design from this base' }).click();
+    await page.getByRole('button', { name: 'Design a park pavilion' }).click();
     const parts = page.getByRole('region', { name: 'Components' });
     await parts.getByRole('button', { name: 'Add Engineered timber' }).click();
+    await parts.getByRole('tab', { name: /^Extras/ }).click();
     await parts.getByRole('button', { name: 'Add Shade trees' }).click();
     await page.getByRole('button', { name: /^Stats/ }).click();
     await expect(page.getByRole('region', { name: 'Design statistics' })).toBeVisible();

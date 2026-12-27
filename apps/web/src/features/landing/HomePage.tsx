@@ -1,27 +1,43 @@
-import { useState } from 'react';
-import { ArrowRight, Award, CheckCircle2, CloudRain, Droplets, Play, Settings, TrafficCone, Wind } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import { useEngine } from '../../engine-adapter/engine-context.tsx';
 import { resumeSave, useManifest, useResumableSaves } from '../../engine-adapter/session.ts';
 import { presentErrors } from '../../engine-adapter/errors.ts';
 import { Button, LinkButton } from '../../design-system/Button.tsx';
 import { Wordmark } from '../../design-system/Wordmark.tsx';
 import { CreatorCredit, MapAttribution, SimulationDisclosure } from '../../components/Attribution.tsx';
+import { useReducedMotion } from '../../hooks/use-reduced-motion.ts';
 import { href, navigate } from '../../routes/router.ts';
 import { useRecords } from '../../stores/records.ts';
 import { toast } from '../../stores/toasts.ts';
-import { formatPC } from '../../utilities/format.ts';
-import { EMPHASIS, RegionPlan } from '../scenarios/RegionPlan.tsx';
-import { HeroCity } from './HeroCity.tsx';
+import { scenarioMeta } from '../scenarios/scenario-meta.ts';
+import { HowToPlay } from './HowToPlay.tsx';
+import { LandingStage } from './LandingStage.tsx';
+import { HERO, SCENARIO_SHOTS, type Shot } from './shots.ts';
+import type { StageInput } from './StageCanvas.tsx';
 import { WorkshopTeaser } from './WorkshopTeaser.tsx';
 
-const SCENARIO_ICONS = { 'clean-air': Wind, floodproof: Droplets, gridlock: TrafficCone } as const;
-const SCENARIO_ACCENT = { 'clean-air': 'var(--color-mint)', floodproof: 'var(--color-blue)', gridlock: 'var(--color-lavender)' } as const;
+const navLink = 'inline-flex min-h-11 items-center rounded-full px-2.5 text-[13px] text-muted transition-colors hover:text-ink sm:px-4 sm:text-sm';
 
-const PROBLEMS = [
-  { icon: Wind, label: 'Smog', text: 'Winter smog closes schools and fills hospitals.', color: 'text-mint' },
-  { icon: CloudRain, label: 'Monsoon flooding', text: 'A heavy downpour can turn underpasses into ponds.', color: 'text-blue' },
-  { icon: TrafficCone, label: 'Gridlock', text: 'Main roads around the markets jam every evening.', color: 'text-lavender' },
-] as const;
+/** Which chapter is on screen, as a decimal: 1.5 is halfway between the second and the third. */
+function usePosition(count: number, input: React.RefObject<StageInput>): number {
+  const [chapter, setChapter] = useState(0);
+  useEffect(() => {
+    const read = () => {
+      const h = window.innerHeight || 1;
+      input.current.position = Math.min(count - 1, Math.max(0, window.scrollY / h));
+      setChapter(Math.round(input.current.position));
+    };
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    return () => {
+      window.removeEventListener('scroll', read);
+      window.removeEventListener('resize', read);
+    };
+  }, [count, input]);
+  return chapter;
+}
 
 export default function HomePage() {
   const engine = useEngine();
@@ -29,161 +45,146 @@ export default function HomePage() {
   const manifest = useManifest();
   const scenarios = engine.getAvailableScenarios();
   const records = useRecords((r) => r.records);
+  const reduced = useReducedMotion();
   const latest = saves[0];
-  const [resuming, setResuming] = useState<string | null>(null);
+  const [resuming, setResuming] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [heroRegion, setHeroRegion] = useState(HERO.regionId);
+
+  const regions = manifest.status === 'ready' ? manifest.value.regions : [];
+  const regionName = (id: string) => regions.find((r) => r.regionId === id)?.name ?? 'Lahore';
+  const chapters = scenarios.filter((s) => SCENARIO_SHOTS[s.id]);
+  const shots = useMemo<Shot[]>(() => [{ ...HERO, regionId: heroRegion }, ...chapters.map((s) => SCENARIO_SHOTS[s.id] as Shot)], [heroRegion, chapters.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const input = useRef<StageInput>({ position: 0, yaw: 0 });
+  const chapter = usePosition(shots.length, input);
+
+  const drag = useRef<number | null>(null);
+  const onDown = (e: PointerEvent) => {
+    if ((e.target as HTMLElement).closest('a,button')) return;
+    drag.current = e.clientX;
+  };
+  const onMove = (e: PointerEvent) => {
+    if (drag.current === null) return;
+    input.current.yaw -= (e.clientX - drag.current) * 0.005;
+    drag.current = e.clientX;
+  };
+  const onUp = () => {
+    drag.current = null;
+  };
 
   const resume = async (slot: string) => {
-    setResuming(slot);
+    setResuming(true);
     const r = await resumeSave(engine, slot);
-    setResuming(null);
+    setResuming(false);
     if (r.ok) navigate('/play');
     else toast({ tone: 'error', title: 'This save could not be loaded', body: presentErrors(r.errors).headline });
   };
-
-  const regionName = (id: string) => (manifest.status === 'ready' ? manifest.value.regions.find((r) => r.regionId === id)?.name : undefined) ?? id;
-  const scenarioName = (id: string | null | undefined) => (id ? (scenarios.find((s) => s.id === id)?.name ?? id) : 'Sandbox');
-  const bestFor = (id: string) => {
-    const rs = Object.values(records).filter((r) => r.scenarioId === id);
-    if (rs.length === 0) return null;
-    return { best: Math.max(...rs.map((r) => r.bestScore)), completed: rs.some((r) => r.completed) };
+  const latestName = latest ? (latest.settings.mode === 'sandbox' ? 'Sandbox' : (scenarios.find((s) => s.id === latest.settings.scenarioId)?.name ?? 'Game')) : '';
+  const best = (id: string) => {
+    const scores = Object.values(records).filter((r) => r.scenarioId === id).map((r) => r.bestScore);
+    return scores.length ? Math.round(Math.max(...scores)) : null;
   };
 
   return (
     <main id="main" tabIndex={-1} className="min-h-full overflow-x-clip outline-none">
-      {/* Ambient glow behind the hero. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[90vh] bg-[radial-gradient(60%_50%_at_75%_30%,rgb(201_184_245/0.10),transparent_70%),radial-gradient(50%_40%_at_20%_10%,rgb(179_231_210/0.07),transparent_70%)]" />
-      <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 pt-5 md:px-8">
+      <header className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-[1440px] items-center justify-between px-5 pt-4 md:px-12 md:pt-7">
         <Wordmark size="sm" />
-        <nav aria-label="Site" className="flex items-center gap-1">
-          <a href={href('/scenarios')} className="hidden min-h-11 items-center rounded-[10px] px-3 text-sm text-muted hover:bg-white/5 hover:text-ink sm:inline-flex">
-            Scenarios
+        <nav aria-label="Site" className="-mr-2.5 flex sm:-mr-4">
+          <a href={href('/scenarios')} className={navLink}>
+            Challenges
           </a>
-          <a href={href('/settings')} className="inline-flex size-11 items-center justify-center rounded-[10px] text-muted hover:bg-white/5 hover:text-ink" aria-label="Settings">
-            <Settings aria-hidden className="size-[18px]" />
+          <button type="button" onClick={() => setHelp(true)} className={navLink}>
+            How to Play
+          </button>
+          <a href={href('/settings')} className={navLink}>
+            Settings
           </a>
         </nav>
       </header>
 
-      <section className="relative mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-8 md:px-8 lg:min-h-[calc(100vh-5rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 lg:pb-16">
-        <div className="max-w-xl">
-          <p className="rise-in text-[11px] font-medium uppercase tracking-[0.2em] text-lavender">An urban planning game set in Lahore</p>
-          <h1 className="rise-in mt-4">
-            <Wordmark size="xl" />
-          </h1>
-          <p data-route-focus tabIndex={-1} className="rise-in-2 mt-5 font-display text-2xl text-ink outline-none md:text-3xl">
-            Small decisions. Better cities.
-          </p>
-          <p className="rise-in-2 mt-5 max-w-md text-[15px] leading-relaxed text-muted">
-            Plan real, OpenStreetMap-mapped corners of Lahore. Place parks, drains, transit and your own designs, then watch the simulated effect of every decision on air, flooding, traffic and the people who live there.
-          </p>
-          <div className="rise-in-3 mt-8 flex flex-wrap gap-3">
-            <LinkButton href={href('/scenarios')} variant="primary" size="lg" iconRight={ArrowRight}>
-              Build your city
-            </LinkButton>
-            {latest ? (
-              <Button size="lg" icon={Play} onClick={() => resume(latest.slot)} loading={resuming === latest.slot} disabled={resuming !== null}>
-                Continue
-                <span className="num text-muted">
-                  · {scenarioName(latest.settings.mode === 'sandbox' ? null : latest.settings.scenarioId)} · turn {latest.summary.turn}
-                </span>
-              </Button>
-            ) : null}
+      <div className="relative touch-pan-y select-none md:cursor-grab md:active:cursor-grabbing" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onPointerCancel={onUp}>
+        <div className="sticky top-0 h-svh overflow-hidden">
+          <LandingStage shots={shots} chapter={chapter} input={input} moving={!paused} reduced={reduced} />
+          <div className="absolute inset-x-0 bottom-0 z-10 mx-auto flex max-w-[1440px] items-center justify-end gap-1 px-3 pb-2 md:px-10 md:pb-5">
+            <MapAttribution />
+            {reduced ? null : (
+              <button type="button" aria-pressed={paused} aria-label={paused ? 'Resume the moving view' : 'Pause the moving view'} onClick={() => setPaused((p) => !p)} className="inline-flex size-11 items-center justify-center rounded-full text-muted hover:text-ink">
+                {paused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
+              </button>
+            )}
           </div>
-          {saves.length > 1 ? (
-            <p className="rise-in-3 mt-3 text-[12px] text-faint">
-              {saves.length} saved games in this browser ·{' '}
-              <a href={href('/settings')} className="text-muted underline-offset-2 hover:text-ink hover:underline">
-                manage saves
-              </a>
-            </p>
-          ) : null}
         </div>
-        <HeroCity className="rise-in-2" />
-      </section>
 
-      <section aria-labelledby="problem-heading" className="relative mx-auto max-w-7xl px-5 pb-14 md:px-8">
-        <h2 id="problem-heading" className="max-w-2xl font-display text-2xl font-semibold md:text-3xl">
-          A city of millions, three everyday problems, and a budget that never covers everything.
-        </h2>
-        <ul className="mt-6 grid gap-3 md:grid-cols-3">
-          {PROBLEMS.map((p) => (
-            <li key={p.label} className="flex items-start gap-3 rounded-2xl border border-line bg-white/[0.02] p-4">
-              <p.icon aria-hidden className={`mt-0.5 size-5 shrink-0 ${p.color}`} />
-              <div>
-                <p className="text-sm font-medium">{p.label}</p>
-                <p className="mt-0.5 text-[13px] leading-snug text-muted">{p.text}</p>
+        <div className="relative -mt-[100svh]">
+          <section aria-label="Civis" className="relative mx-auto flex h-svh max-w-[1440px] flex-col justify-end px-5 pb-20 md:justify-center md:px-12 md:pb-0">
+            <h1 data-route-focus tabIndex={-1} className="rise-in statement text-[clamp(3.25rem,7.4vw,7rem)] outline-none">
+              <span className="block text-muted">Reimagine</span>
+              <span className="block text-ink">Lahore.</span>
+            </h1>
+            <p className="rise-in-2 mt-5 text-lg text-muted md:mt-7 md:text-xl">Small decisions. Better cities.</p>
+            <div className="rise-in-3 mt-7 flex flex-wrap items-center gap-2 md:mt-9">
+              <LinkButton href={href('/scenarios')} variant="primary" size="lg">
+                Play Civis
+              </LinkButton>
+              {latest ? (
+                <Button size="lg" variant="ghost" onClick={() => resume(latest.slot)} loading={resuming}>
+                  Continue
+                  <span className="num text-muted">
+                    {latestName}, turn {latest.summary.turn}
+                  </span>
+                </Button>
+              ) : null}
+            </div>
+            {regions.length > 1 ? (
+              <div role="radiogroup" aria-label="Neighbourhood on show" className="rise-in-3 mt-8 hidden gap-6 md:absolute md:bottom-6 md:flex">
+                {regions.map((r) => (
+                  <button key={r.regionId} type="button" role="radio" aria-checked={r.regionId === heroRegion} onClick={() => setHeroRegion(r.regionId)} className="min-h-11 text-[13px] text-faint transition-colors hover:text-ink aria-checked:text-ink">
+                    {r.name.split(' – ')[0]}
+                  </button>
+                ))}
               </div>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-[12px] text-faint">Every number in the game is a simulated gameplay value, not a measurement of these places.</p>
-      </section>
+            ) : null}
+          </section>
 
-      <section aria-labelledby="scenarios-heading" className="relative mx-auto max-w-7xl px-5 pb-16 md:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="scenarios-heading" className="text-sm font-medium uppercase tracking-[0.14em] text-muted">
-            Three real places, three challenges
-          </h2>
-          <a href={href('/scenarios')} className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-ink">
-            All challenges and the sandbox <ArrowRight aria-hidden className="size-4" />
-          </a>
-        </div>
-        <ul className="mt-5 grid gap-4 md:grid-cols-3">
-          {scenarios.map((s) => {
-            const Icon = SCENARIO_ICONS[s.id as keyof typeof SCENARIO_ICONS] ?? Wind;
-            const accent = SCENARIO_ACCENT[s.id as keyof typeof SCENARIO_ACCENT] ?? 'var(--color-mint)';
-            const rec = bestFor(s.id);
+          {chapters.map((s) => {
+            const meta = scenarioMeta(s.id);
+            const score = best(s.id);
             return (
-              <li key={s.id}>
-                <a href={href('/scenarios', { scenario: s.id })} className="panel group flex h-full flex-col overflow-hidden no-underline transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-line-strong">
-                  <div className="relative">
-                    <RegionPlan regionId={s.regionId} emphasis={EMPHASIS[s.id] ?? 'none'} accent={accent} className="aspect-[16/9] transition-transform duration-700 group-hover:scale-[1.03]" />
-                    <div aria-hidden className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-surface-1 to-transparent" />
-                  </div>
-                  <div className="flex flex-1 flex-col p-5 pt-3">
-                    <div className="flex items-center gap-2.5">
-                      <Icon aria-hidden className="size-5" style={{ color: accent }} />
-                      <h3 className="text-lg font-semibold">{s.name}</h3>
-                      {rec ? (
-                        <span className="num ml-auto inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] text-muted">
-                          {rec.completed ? <CheckCircle2 aria-hidden className="size-3.5 text-mint" /> : <Award aria-hidden className="size-3.5 text-lavender" />}
-                          Best {Math.round(rec.best)}
-                          <span className="sr-only">{rec.completed ? ', completed' : ''}</span>
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-1 text-[13px] text-muted">{regionName(s.regionId)}, Lahore</p>
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-ink/85">{s.tagline}</p>
-                    <p className="num mt-4 text-[12px] text-faint">
-                      From {formatPC(s.startingBudget.standard)} · {s.maxTurns.standard} turns on standard
-                    </p>
-                  </div>
-                </a>
-              </li>
+              <section key={s.id} aria-labelledby={`chapter-${s.id}`} className="mx-auto flex h-svh max-w-[1440px] flex-col justify-end px-5 pb-20 md:justify-center md:px-12 md:pb-0">
+                <div className="scroll-settle">
+                  <p className="flex items-center gap-2 text-sm text-muted">
+                    <meta.icon aria-hidden className="size-4" style={{ color: meta.accent }} />
+                    {s.name}
+                    {score !== null ? <span className="num text-faint">Best {score}</span> : null}
+                  </p>
+                  <h2 id={`chapter-${s.id}`} className="statement mt-4 max-w-[9ch] text-[clamp(2.75rem,5.6vw,5.25rem)]">
+                    {meta.headline}
+                  </h2>
+                  <p className="mt-4 text-muted">{regionName(s.regionId)}</p>
+                  <a href={href('/scenarios', { scenario: s.id })} aria-label={`Play ${s.name}`} className="group mt-6 inline-flex min-h-11 items-center gap-2 font-medium">
+                    Play <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </a>
+                </div>
+              </section>
             );
           })}
-        </ul>
-      </section>
-
-      <section aria-label="Infrastructure Workshop" className="relative mx-auto max-w-7xl px-5 pb-20 md:px-8">
-        <WorkshopTeaser />
-        <div className="mt-5 flex md:justify-end">
-          <LinkButton href={href('/scenarios')} variant="build" iconRight={ArrowRight}>
-            Start a city to design
-          </LinkButton>
         </div>
-      </section>
+      </div>
 
-      <footer className="relative border-t border-line">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 md:flex-row md:items-end md:justify-between md:px-8">
-          <div className="space-y-1">
-            <Wordmark size="sm" />
-            <CreatorCredit />
-            <SimulationDisclosure className="max-w-2xl" />
-          </div>
-          <MapAttribution className="-ml-1.5 self-start md:self-auto" />
+      <WorkshopTeaser />
+
+      <footer className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 pb-10 pt-20 md:flex-row md:items-end md:justify-between md:px-12">
+        <div className="space-y-3">
+          <Wordmark size="sm" />
+          <SimulationDisclosure className="max-w-lg" />
+        </div>
+        <div className="space-y-1 md:text-right">
+          <CreatorCredit />
+          <MapAttribution className="-ml-1.5 md:-mr-1.5 md:ml-0" />
         </div>
       </footer>
+      <HowToPlay open={help} onClose={() => setHelp(false)} />
     </main>
   );
 }

@@ -35,34 +35,49 @@ async function startScenario(page: Page, name: RegExp) {
   await waitForScene(page);
 }
 
-test('landing: live 3D miniature of a mapped region, scenario plans, workshop preview and credits', async ({ page }) => {
+test('landing: the live city follows the scroll through each challenge, to the Workshop and credits', async ({ page }) => {
   await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1, name: 'Reimagine Lahore.' })).toBeVisible();
   await expect(page.getByText('Small decisions. Better cities.').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Build your city' })).toBeVisible();
-  const regions = page.getByRole('radiogroup', { name: 'Region shown in the preview' });
+  await expect(page.getByRole('link', { name: 'Play Civis' }).first()).toBeVisible();
+  const site = page.getByRole('navigation', { name: 'Site' });
+  for (const name of ['Challenges', 'How to Play', 'Settings']) await expect(site.getByText(name)).toBeVisible();
+  const regions = page.getByRole('radiogroup', { name: 'Neighbourhood on show' });
   await expect(regions.getByRole('radio')).toHaveCount(3);
-  await expect(regions.getByRole('radio', { name: 'Gulberg (Liberty Market)' })).toHaveAttribute('aria-checked', 'true').catch(async () => {
-    await expect(regions.getByRole('radio', { checked: true })).toHaveCount(1);
-  });
-  // The hero canvas draws once loaded; scenario cards draw plans from the real data.
-  await expect(page.locator('canvas').first()).toBeVisible();
-  await expect(page.locator('section[aria-labelledby="scenarios-heading"] svg path').first()).toBeAttached();
+  await expect(regions.getByRole('radio', { checked: true })).toHaveCount(1);
+  const stage = page.locator('[data-stage]');
+  await expect(stage).toHaveAttribute('data-stage', 'gulberg-liberty');
   await page.waitForTimeout(1500);
   await shot(page, '01-landing-hero');
-  await page.getByRole('heading', { name: 'Design it part by part' }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole('list', { name: 'Parts in this design' }).getByRole('listitem')).toHaveCount(7);
-  await page.waitForTimeout(1200);
-  await shot(page, '02-landing-scenarios-workshop');
+  // Each chapter brings its own real neighbourhood on stage.
+  for (const [headline, regionId] of [
+    ['Make Lahore breathe.', 'gulberg-liberty'],
+    ['Prepare for the monsoon.', 'lakshmi-chowk'],
+    ['Keep Lahore moving.', 'kalma-chowk'],
+  ] as const) {
+    await page.getByRole('heading', { name: headline }).evaluate((h) => h.closest('section')!.scrollIntoView());
+    await expect(stage).toHaveAttribute('data-stage', regionId);
+    await expect(page.getByRole('heading', { name: headline })).toBeInViewport();
+  }
+  await page.waitForTimeout(800);
+  await shot(page, '02-landing-chapter');
+  await page.getByRole('img', { name: 'A bus station from the Workshop, shown part by part' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('heading', { name: 'Design it your way.' })).toBeVisible();
   await expect(page.getByText('Designed and developed by Hijab Qaiser')).toBeVisible();
-  await expect(page.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+  await expect(page.getByRole('link', { name: '© OpenStreetMap contributors' }).first()).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
 });
 
-test('scenario selection shows a plan of each real region', async ({ page }) => {
+test('scenario selection shows each real neighbourhood, with the details on request', async ({ page }) => {
   await page.goto('./#/scenarios');
   for (const name of ['Clean Air', 'Floodproof', 'Gridlock']) {
     const card = page.getByRole('article', { name });
-    await expect(card.locator('svg path').first()).toBeAttached();
-    await expect(card.getByText(/Plan of the mapped area/)).toBeVisible();
+    const picture = card.getByRole('img', { name: /^3D model of the mapped streets and buildings of .+, Lahore$/ });
+    await expect(picture).toBeVisible();
+    await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(600);
+    await expect(card.getByText('Ground coverage')).toBeHidden();
+    await card.getByText('Goals and details').click();
+    await expect(card.getByText('Ground coverage')).toBeVisible();
+    await expect(card.getByText(/^\d+% mapped$/)).toBeVisible();
   }
   await page.waitForTimeout(500);
   await shot(page, '03-scenario-selection');
@@ -97,6 +112,7 @@ test('save, reload and continue from the landing page', async ({ page }) => {
   await startScenario(page, /Start Clean Air/);
   await page.getByRole('button', { name: 'End turn' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Game menu' }).click();
   await page.getByRole('button', { name: 'Save the game' }).click();
   await expect(page.getByText('Game saved in this browser')).toBeVisible();
   const before = await state(page);
@@ -141,7 +157,7 @@ test('finish a challenge: dashboard, report, records and the downloadable card',
   await expect(page.locator('main img[alt^="Your city in"]')).toBeVisible();
   await page.waitForTimeout(1300);
   await shot(page, '07-report');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download report card' }).click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download card' }).click()]);
   expect(download.suggestedFilename()).toMatch(/^civis-gridlock-.+\.png$/);
   const file = join(SHOTS, '08-share-card.png');
   await download.saveAs(file);
@@ -151,11 +167,11 @@ test('finish a challenge: dashboard, report, records and the downloadable card',
   expect(png.readUInt32BE(20)).toBe(630);
 
   await page.getByRole('link', { name: 'Impact' }).click();
-  await expect(page.getByRole('heading', { name: 'Impact dashboard' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Turn by turn' }).getByRole('figure')).toHaveCount(8);
+  await expect(page.getByRole('heading', { name: 'Impact', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Scores' }).getByRole('figure')).toHaveCount(8);
   await page.waitForTimeout(300);
   await shot(page, '09-impact-dashboard');
-  await page.getByRole('button', { name: 'Show as table' }).click();
+  await page.getByRole('button', { name: 'Show table' }).click();
   await expect(page.getByRole('table')).toBeVisible();
 
   // Progression: the scenario card remembers the best score.
@@ -181,6 +197,7 @@ test.describe('new player', () => {
     // A later game does not start the tour again; the help button replays it.
     await startScenario(page, /Start Gridlock/);
     await expect(page.getByRole('dialog', { name: 'Look around' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Game menu' }).click();
     await page.getByRole('button', { name: 'Quick tour' }).click();
     await expect(page.getByRole('dialog', { name: 'Look around' })).toBeVisible();
   });
@@ -191,7 +208,7 @@ test.describe('phone', () => {
 
   test('landing and city work at phone size with a dock, overlays and the game menu', async ({ page }) => {
     await page.goto('./');
-    await expect(page.getByRole('link', { name: 'Build your city' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Play Civis' })).toBeVisible();
     await page.waitForTimeout(1200);
     await shot(page, '11-phone-landing');
     await startScenario(page, /Start Floodproof/);
@@ -213,7 +230,7 @@ test.describe('phone', () => {
     await expect(page.getByRole('link', { name: 'Infrastructure Workshop' })).toBeVisible();
     await page.getByRole('button', { name: 'Game menu' }).click();
     await page.getByRole('link', { name: 'Impact dashboard' }).click();
-    await expect(page.getByRole('heading', { name: 'Impact dashboard' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Impact', exact: true })).toBeVisible();
     await shot(page, '13-phone-impact');
   });
 });

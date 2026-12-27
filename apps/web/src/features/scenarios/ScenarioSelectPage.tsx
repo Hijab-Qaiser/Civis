@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Difficulty, ManifestRegion, ScenarioSummary } from '@civis/engine';
-import { Award, Building2, CheckCircle2, CircleDot, Coins, Droplets, Flag, Infinity as InfinityIcon, Info, Route as RouteIcon, Timer, TrafficCone, Wind } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useEngine } from '../../engine-adapter/engine-context.tsx';
 import { startGame, useManifest } from '../../engine-adapter/session.ts';
 import { presentErrors } from '../../engine-adapter/errors.ts';
@@ -13,21 +13,15 @@ import { toast } from '../../stores/toasts.ts';
 import { formatConditionValue, formatDistance, formatPC } from '../../utilities/format.ts';
 import { cx } from '../../utilities/cx.ts';
 import { recordKey, useRecords } from '../../stores/records.ts';
-import { EMPHASIS, RegionPlan } from './RegionPlan.tsx';
+import { RegionPlan } from './RegionPlan.tsx';
+import { regionPicture } from './region-pictures.ts';
+import { scenarioMeta } from './scenario-meta.ts';
 
 export const DIFFICULTY_OPTIONS: readonly SegmentOption<Difficulty>[] = [
   { value: 'beginner', label: 'Beginner', hint: 'Cheaper upkeep, more income, fewer events' },
   { value: 'standard', label: 'Standard' },
   { value: 'expert', label: 'Expert', hint: 'Costlier upkeep, less income, more events' },
 ];
-
-const ICONS = { 'clean-air': Wind, floodproof: Droplets, gridlock: TrafficCone } as const;
-const ACCENTS = { 'clean-air': 'var(--color-mint)', floodproof: 'var(--color-blue)', gridlock: 'var(--color-lavender)' } as const;
-const EMPHASIS_NOTE: Record<string, string> = {
-  'clean-air': 'Parks and green areas highlighted',
-  floodproof: 'Simulated low points where runoff collects highlighted',
-  gridlock: 'Main roads highlighted',
-};
 
 type StartState = { key: string } | null;
 
@@ -63,23 +57,19 @@ export default function ScenarioSelectPage() {
   return (
     <main id="main" tabIndex={-1} className="min-h-full pb-12 outline-none">
       <PageHeader title="Choose a challenge" />
-      <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <p className="mt-6 max-w-2xl text-sm text-muted">
-          The streets and buildings are real OpenStreetMap data. Every scenario value (traffic, pollution, rainfall, budgets, events and targets) is a hypothetical gameplay assumption, not a measurement of these places.
-        </p>
+      <div className="mx-auto max-w-[1440px] px-5 md:px-12">
         {manifest.status === 'error' ? (
-          <p role="alert" className="mt-4 rounded-lg border border-pink/40 bg-pink/10 p-3 text-sm text-pink">
+          <p role="alert" className="mt-6 text-sm text-pink">
             The map data could not be loaded: {presentErrors(manifest.errors).headline}
           </p>
         ) : null}
 
-        <ul className="mt-6 grid gap-4 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-x-5 gap-y-14 md:mt-12 lg:grid-cols-3">
           {scenarios.map((s) => (
             <li key={s.id} id={`scenario-${s.id}`}>
               <ScenarioCard
                 scenario={s}
                 region={regionOf(s.regionId)}
-                highlighted={focusId === s.id}
                 starting={starting?.key === s.id}
                 disabled={starting !== null}
                 onStart={(difficulty) => begin(s.id, () => startGame(engine, { mode: 'scenario', scenarioId: s.id, difficulty }))}
@@ -88,189 +78,126 @@ export default function ScenarioSelectPage() {
           ))}
         </ul>
 
-        <SandboxCard
+        <Sandbox
           regions={regions}
           starting={starting?.key === 'sandbox'}
           disabled={starting !== null || regions.length === 0}
           onStart={(regionId, unlimited) => begin('sandbox', () => startGame(engine, unlimited ? { mode: 'sandbox', regionId, unlimitedBudget: true } : { mode: 'sandbox', regionId, startingBudget: 20000 }))}
         />
 
-        <div className="mt-8 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-          <SimulationDisclosure className="max-w-2xl" />
-          <MapAttribution className="-ml-1.5" />
-        </div>
+        <footer className="mt-14 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <SimulationDisclosure className="max-w-lg" />
+          <MapAttribution className="-ml-1.5 self-start md:self-auto" />
+        </footer>
       </div>
     </main>
   );
 }
 
-function RegionFacts({ region }: { region: ManifestRegion | undefined }) {
-  if (!region) return <p className="h-5 text-[12px] text-faint">Loading map facts…</p>;
-  const st = region.stats;
+function Fact({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <dl className="num grid grid-cols-3 gap-2 text-[12px]">
-      <div>
-        <dt className="text-faint">Mapped buildings</dt>
-        <dd className="mt-0.5 flex items-center gap-1 text-ink">
-          <Building2 aria-hidden className="size-3.5 text-muted" />
-          {st.buildings}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-faint">Roads</dt>
-        <dd className="mt-0.5 flex items-center gap-1 text-ink">
-          <RouteIcon aria-hidden className="size-3.5 text-muted" />
-          {formatDistance(st.roadLengthM)}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-faint" title="Share of the region's ground area covered by mapped building footprints. Many real buildings may be unmapped.">
-          Ground coverage
-        </dt>
-        <dd className="mt-0.5 text-ink">{Math.round(st.buildingFootprintCoverage * 100)}% mapped</dd>
-      </div>
-    </dl>
+    <div title={hint}>
+      <dt className="text-[12px] text-faint">{label}</dt>
+      <dd className="mt-0.5 text-sm">{value}</dd>
+    </div>
   );
 }
 
-function ScenarioCard({ scenario: s, region, highlighted, starting, disabled, onStart }: { scenario: ScenarioSummary; region: ManifestRegion | undefined; highlighted: boolean; starting: boolean; disabled: boolean; onStart: (d: Difficulty) => void }) {
+function ScenarioCard({ scenario: s, region, starting, disabled, onStart }: { scenario: ScenarioSummary; region: ManifestRegion | undefined; starting: boolean; disabled: boolean; onStart: (d: Difficulty) => void }) {
   const [difficulty, setDifficulty] = useState<Difficulty>('standard');
-  const Icon = ICONS[s.id as keyof typeof ICONS] ?? Flag;
-  const accent = ACCENTS[s.id as keyof typeof ACCENTS] ?? 'var(--color-mint)';
-  const required = s.objectives.filter((o) => o.required);
-  const bonus = s.objectives.filter((o) => !o.required);
+  const meta = scenarioMeta(s.id);
+  const picture = regionPicture(s.regionId);
+  const objectives = [...s.objectives].sort((a, b) => Number(b.required) - Number(a.required));
   const record = useRecords((r) => r.records[recordKey(s.id, difficulty)]);
+  const difficultyLabel = DIFFICULTY_OPTIONS.find((d) => d.value === difficulty)?.label;
 
   return (
-    <article aria-labelledby={`title-${s.id}`} className={cx('panel flex h-full flex-col overflow-hidden p-5', highlighted && 'ring-1 ring-line-strong')}>
-      <figure className="relative -mx-5 -mt-5 mb-5">
-        <RegionPlan regionId={s.regionId} emphasis={EMPHASIS[s.id] ?? 'none'} accent={accent} className="aspect-[16/9]" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface-1 to-transparent" />
-        <figcaption className="absolute bottom-2 left-5 right-5 flex items-end justify-between gap-2 text-[11px] text-muted">
-          <span>Plan of the mapped area · {EMPHASIS_NOTE[s.id] ?? 'OpenStreetMap data'}</span>
-          <span aria-hidden>N ↑</span>
-        </figcaption>
-      </figure>
-      <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)` }}>
-          <Icon aria-hidden className="size-5" style={{ color: accent }} />
-        </span>
-        <div className="min-w-0">
-          <h2 id={`title-${s.id}`} className="text-xl font-semibold">
+    <article aria-labelledby={`title-${s.id}`}>
+      <figure className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface-1 max-lg:aspect-[4/4.2]">
+        {picture ? (
+          <img src={picture} alt={`3D model of the mapped streets and buildings of ${region?.name ?? s.name}, Lahore`} width={880} height={1100} className="absolute inset-0 size-full object-cover transition-transform duration-[1400ms] ease-civis group-hover:scale-[1.045]" />
+        ) : (
+          <RegionPlan regionId={s.regionId} className="absolute inset-0" />
+        )}
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(19_17_16/0.95),rgb(19_17_16/0.55)_32%,transparent_60%)]" />
+        <figcaption className="absolute inset-x-6 bottom-6 md:inset-x-7 md:bottom-7">
+          <h2 id={`title-${s.id}`} className="flex items-center gap-2 text-sm font-medium tracking-normal">
+            <meta.icon aria-hidden className="size-4" style={{ color: meta.accent }} />
             {s.name}
           </h2>
-          <p className="text-[13px] text-muted">{region ? `${region.name}, Lahore · ${(region.sizeM / 1000).toFixed(1)} km square` : 'Lahore'}</p>
-        </div>
-      </div>
+          <p className="statement mt-3 text-[clamp(2rem,2.9vw,2.75rem)] text-balance">{meta.headline}</p>
+          <p className="mt-3 text-sm text-muted">{region?.name ?? 'Lahore'}</p>
+        </figcaption>
+      </figure>
 
-      <p className="mt-4 text-sm leading-relaxed text-ink/85">{s.description}</p>
-      <div className="mt-4">
-        <RegionFacts region={region} />
+      <div className="mt-4 flex items-center gap-2">
+        <SegmentedControl label={`${s.name} difficulty`} options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} className="min-w-0 flex-1 [&>button]:px-2" />
+        <Button variant="primary" className="h-12" loading={starting} disabled={disabled} aria-label={`Start ${s.name} · ${difficultyLabel}`} onClick={() => onStart(difficulty)}>
+          Start
+        </Button>
       </div>
-
       {record ? (
-        <p className="num mt-4 flex flex-wrap items-center gap-2 text-[12px]">
-          {record.completed ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-mint/12 px-2 py-1 text-mint">
-              <CheckCircle2 aria-hidden className="size-3.5" /> Completed
-            </span>
-          ) : (
-            <span className="rounded-md bg-white/5 px-2 py-1 text-muted">Not completed yet</span>
-          )}
-          <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-2 py-1 text-ink">
-            <Award aria-hidden className="size-3.5 text-lavender" /> Best score {Math.round(record.bestScore)}
-          </span>
-          <span className="text-faint">
-            {record.plays} finished game{record.plays === 1 ? '' : 's'} on {DIFFICULTY_OPTIONS.find((d) => d.value === difficulty)?.label}
-          </span>
+        <p className="num mt-3 flex items-center gap-1.5 text-[13px] text-muted">
+          {record.completed ? <CheckCircle2 aria-hidden className="size-4 text-mint" /> : null}
+          {record.completed ? 'Completed. ' : ''}Best score {Math.round(record.bestScore)}
         </p>
       ) : null}
 
-      <div className="mt-5">
-        <SegmentedControl label={`${s.name} difficulty`} options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} className="w-full" />
-      </div>
-
-      <dl className="num mt-4 grid grid-cols-3 gap-2 rounded-xl border border-line bg-surface-2 p-3 text-[12px]">
-        <div>
-          <dt className="flex items-center gap-1 text-faint">
-            <Coins aria-hidden className="size-3.5" /> Budget
-          </dt>
-          <dd className="mt-0.5 text-sm text-ink">{formatPC(s.startingBudget[difficulty])}</dd>
+      <details className="disclosure mt-2 text-sm">
+        <summary className="text-muted hover:text-ink">Goals and details</summary>
+        <div className="pb-2">
+          <ul className="space-y-2">
+            {objectives.map((o) => (
+              <li key={o.id} className={cx('flex items-baseline justify-between gap-3', !o.required && 'text-muted')}>
+                <span>
+                  {o.byDifficulty[difficulty].label}
+                  {o.byDifficulty[difficulty].children.length === 0 && o.byDifficulty[difficulty].unit !== 'items' ? (
+                    <span className="sr-only"> (target {formatConditionValue(o.byDifficulty[difficulty].target, o.byDifficulty[difficulty].unit)})</span>
+                  ) : null}
+                </span>
+                {o.required ? <span className="sr-only">(required)</span> : <span className="shrink-0 text-[12px] text-faint">Bonus</span>}
+              </li>
+            ))}
+          </ul>
+          <dl className="num mt-5 grid grid-cols-3 gap-x-3 gap-y-4">
+            <Fact label="Budget" value={formatPC(s.startingBudget[difficulty])} />
+            <Fact label="Income" value={`~${formatPC(s.incomePerTurn)}/turn`} hint="Before the satisfaction and difficulty adjustments" />
+            <Fact label="Turns" value={`${s.maxTurns[difficulty]} months`} />
+            {region ? (
+              <>
+                <Fact label="Buildings" value={region.stats.buildings} hint="Mapped in OpenStreetMap" />
+                <Fact label="Roads" value={formatDistance(region.stats.roadLengthM)} hint="Mapped in OpenStreetMap" />
+                <Fact label="Ground coverage" value={`${Math.round(region.stats.buildingFootprintCoverage * 100)}% mapped`} hint="Share of the ground covered by mapped building footprints. Many real buildings may be unmapped." />
+              </>
+            ) : null}
+          </dl>
+          <h3 className="mt-6 text-[13px] text-muted">Assumptions</h3>
+          <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-faint">
+            {s.assumptionNotes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
         </div>
-        <div>
-          <dt className="flex items-center gap-1 text-faint">
-            <CircleDot aria-hidden className="size-3.5" /> Income
-          </dt>
-          <dd className="mt-0.5 text-sm text-ink" title="Before the satisfaction and difficulty adjustments">
-            ~{formatPC(s.incomePerTurn)}/turn
-          </dd>
-        </div>
-        <div>
-          <dt className="flex items-center gap-1 text-faint">
-            <Timer aria-hidden className="size-3.5" /> Turns
-          </dt>
-          <dd className="mt-0.5 text-sm text-ink">{s.maxTurns[difficulty]} months</dd>
-        </div>
-      </dl>
-
-      <div className="mt-4 flex-1">
-        <h3 className="text-[12px] font-medium uppercase tracking-[0.12em] text-muted">Objectives</h3>
-        <ul className="mt-2 space-y-1.5">
-          {required.map((o) => (
-            <li key={o.id} className="flex items-start gap-2 text-[13px]">
-              <Flag aria-hidden className="mt-0.5 size-3.5 shrink-0 text-ink" />
-              <span>
-                <span className="text-ink">{o.byDifficulty[difficulty].label}</span>
-                <span className="sr-only"> (required)</span>
-              </span>
-            </li>
-          ))}
-          {bonus.map((o) => (
-            <li key={o.id} className="flex items-start gap-2 text-[13px] text-muted">
-              <span aria-hidden className="mt-1 size-2.5 shrink-0 rounded-full border border-muted" />
-              <span>
-                Bonus: {o.byDifficulty[difficulty].label}
-                {o.byDifficulty[difficulty].children.length === 0 && o.byDifficulty[difficulty].unit !== 'items' ? (
-                  <span className="sr-only"> (target {formatConditionValue(o.byDifficulty[difficulty].target, o.byDifficulty[difficulty].unit)})</span>
-                ) : null}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <details className="group mt-4 rounded-xl border border-line px-3 py-2 text-[13px]">
-        <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 text-muted hover:text-ink">
-          <Info aria-hidden className="size-3.5" /> Hypothetical assumptions
-        </summary>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[12px] leading-relaxed text-muted">
-          {s.assumptionNotes.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
       </details>
-
-      <Button variant="primary" className="mt-5 w-full" loading={starting} disabled={disabled} onClick={() => onStart(difficulty)}>
-        Start {s.name} · {DIFFICULTY_OPTIONS.find((d) => d.value === difficulty)?.label}
-      </Button>
     </article>
   );
 }
 
-function SandboxCard({ regions, starting, disabled, onStart }: { regions: readonly ManifestRegion[]; starting: boolean; disabled: boolean; onStart: (regionId: string, unlimited: boolean) => void }) {
+/** Free play, kept quiet below the challenges. */
+function Sandbox({ regions, starting, disabled, onStart }: { regions: readonly ManifestRegion[]; starting: boolean; disabled: boolean; onStart: (regionId: string, unlimited: boolean) => void }) {
   const [regionId, setRegionId] = useState<string>('gulberg-liberty');
   const [budget, setBudget] = useState<'unlimited' | 'fixed'>('unlimited');
-  const options: SegmentOption<string>[] = regions.map((r) => ({ value: r.regionId, label: r.name }));
+  const options: SegmentOption<string>[] = regions.map((r) => ({ value: r.regionId, label: r.name.split(' – ')[0] as string }));
   return (
-    <section aria-labelledby="sandbox-title" className="panel mt-4 flex flex-col gap-5 p-5 lg:flex-row lg:items-end">
-      <div className="max-w-md">
-        <h2 id="sandbox-title" className="flex items-center gap-2 text-xl font-semibold">
-          <InfinityIcon aria-hidden className="size-5 text-lavender" /> Sandbox
+    <section aria-labelledby="sandbox-title" className="mt-20 flex flex-col gap-5 border-t border-line pt-8 lg:flex-row lg:items-center">
+      <div className="lg:mr-auto">
+        <h2 id="sandbox-title" className="text-xl">
+          Sandbox
         </h2>
-        <p className="mt-1 text-sm text-muted">No objectives and no turn limit. Build freely on any region, try Workshop designs and add fictional extension zones beside the map.</p>
+        <p className="mt-1 text-sm text-muted">No goals. No limits.</p>
       </div>
-      <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-end">
-        {options.length > 0 ? <SegmentedControl label="Sandbox region" options={options} value={regionId} onChange={setRegionId} className="md:flex-1" /> : null}
+      <div className="flex flex-col gap-2 md:flex-row md:items-center">
+        {options.length > 0 ? <SegmentedControl label="Sandbox region" options={options} value={regionId} onChange={setRegionId} className="[&>button]:px-3" /> : null}
         <SegmentedControl
           label="Sandbox budget"
           options={[
@@ -280,7 +207,7 @@ function SandboxCard({ regions, starting, disabled, onStart }: { regions: readon
           value={budget}
           onChange={setBudget}
         />
-        <Button variant="build" loading={starting} disabled={disabled} onClick={() => onStart(regionId, budget === 'unlimited')}>
+        <Button className="h-12" loading={starting} disabled={disabled} onClick={() => onStart(regionId, budget === 'unlimited')}>
           Open sandbox
         </Button>
       </div>

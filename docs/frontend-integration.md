@@ -132,9 +132,9 @@ reachable (for example an "About this simulation" panel). Share cards must keep 
 | Feature | Source and rules |
 |---|---|
 | Analysis overlays (flood, coverage, build areas, transport) | Flood: `calculateMetrics().floodHotspots` (simulated). Coverage: effect `radiusM` of each placed item (catalog definition, upgrades' `extraEffects`, or the blueprint snapshot). Build areas: `getEditableZones()` (fictional zones, restricted mapped land). Transport: mapped `transitRoutes`, roads and stop POIs. Each legend states its provenance (Simulated, Game data or Mapped) and lists the values as text. |
-| Rain, haze and vehicles | Decorative only, derived from engine state: rain while an active modifier raises `stormMultiplier`, haze from the Clean Air score and pollution events, vehicle density from `traffic.volumeCapacityRatio`. Cars follow mapped drivable roads on the left. They can be switched off (Legend and layers, Settings) and stay still with reduced motion. |
+| Rain, haze and vehicles | Decorative only, derived from engine state: rain while an active modifier raises `stormMultiplier`, haze from the Clean Air score and pollution events, vehicle density from `traffic.volumeCapacityRatio`. Cars follow mapped drivable roads on the left. They can be switched off (Layers, Settings) and stay still with reduced motion. |
 | Impact dashboard (`#/impact`) | `calculateMetrics()`, `state.history`, `getObjectiveProgress()`, `generateCityReport()` (finances, items, designs, key decisions). One chart per measure, with a table view. |
-| City report (`#/report`) | `generateCityReport()`. The picture is a frame of the live 3D view taken when the player leaves the map (kept in memory only), otherwise a plan drawn from the region data. |
+| City report (`#/report`) | `generateCityReport()`. The picture is a frame of the live 3D view taken when the player leaves the map (kept in memory only), paired with the same view without the player's infrastructure for the before and after slider. Without one (for example after a reload) it shows the unbuilt neighbourhood and says so. |
 | Report card | A 1200×630 PNG drawn on a canvas in the browser: branding, location, score, achievements, highlights, the simulation disclosure, OSM attribution and the creator credit. Nothing is uploaded and no public link exists; native sharing is offered only when `navigator.canShare({ files })` is true. |
 | Progression | Best score, completion and plays per scenario and difficulty, copied from finished reports into local storage (`civis.records`). No personal data. |
 | Saves | Manual slot per scenario or sandbox region (`game-<scenario>` / `game-sandbox-<region>`), an autosave after every change, export of the current game to JSON and import with the engine's validation. A reload on a game screen offers to continue the latest save in place. |
@@ -158,8 +158,12 @@ blueprint. Two tabs playing the same scenario share a slot, and the last change 
 
 ### Loading and rendering cost
 
-- Three.js is not needed to read any page. The landing page loads its 3D parts (`HeroCanvas`,
-  `TeaserCanvas`) after the text, and shows a plan of the same area until then.
+- Three.js is not needed to read any page. The landing page loads its 3D parts (`StageCanvas`,
+  `TeaserCanvas`) after the text, and shows a picture of the same view until then. One canvas serves
+  every chapter: scrolling moves the camera between the shots in `features/landing/shots.ts`.
+- The still pictures in `src/assets/renders/` are taken from the game's own 3D view. After changing
+  the scene, materials or map data, build with `--mode e2e`, serve the build, and run
+  `npx tsx tools/renders.capture.ts <url>`.
 - The shadow map is drawn once and again only when something that casts a shadow changes. New
   code that adds, moves or removes shadow casters must set `gl.shadowMap.needsUpdate = true`.
 - Decorative animation uses `useAmbientFrame`, which asks for at most 30 frames per second in low

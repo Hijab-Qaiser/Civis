@@ -8,27 +8,27 @@ import { FeatureRanges } from './feature-ranges.ts';
 import { polygonToShape } from './shapes.ts';
 
 export const LAND_USE_COLORS: Record<LandUseCategory, string> = {
-  residential: '#e2d6c4',
-  commercial: '#e6d2c6',
-  retail: '#e8cfc4',
-  industrial: '#d5d1ca',
-  institutional: '#d6dbe2',
-  religious: '#e0d5bf',
-  other: '#ddd6cb',
+  residential: '#6d6760',
+  commercial: '#72675f',
+  retail: '#75675f',
+  industrial: '#64615e',
+  institutional: '#67686b',
+  religious: '#70685a',
+  other: '#6a655f',
 };
 
 export const GREEN_COLORS: Record<GreenCategory, string> = {
-  park: '#a6c98f',
-  garden: '#accd94',
-  grass: '#b7d39f',
-  playground: '#b2d09a',
-  pitch: '#98c486',
-  wood: '#8cb87b',
-  cemetery: '#b4c6a0',
-  other_green: '#b3cf9c',
+  park: '#7c9470',
+  garden: '#819973',
+  grass: '#879c79',
+  playground: '#869a75',
+  pitch: '#74906a',
+  wood: '#698560',
+  cemetery: '#849574',
+  other_green: '#839976',
 };
 
-export const WATER_COLOR = '#a9cef5';
+export const WATER_COLOR = '#7fa8cf';
 
 export interface AreaInput {
   readonly id: string;

@@ -5,7 +5,7 @@ import { seededRandom } from '../geometry/random.ts';
 import { useAmbientFrame } from './use-ambient-frame.ts';
 import { samplePath, vehiclePaths } from './traffic-paths.ts';
 
-const COLORS = ['#f0f2f5', '#d9dce2', '#b3e7d2', '#c9b8f5', '#a9cef5', '#f4bbd0', '#8e94a3', '#f0f2f5'];
+const COLORS = ['#f0f2f5', '#d9dce2', '#b5dfca', '#cbbdec', '#aecbe8', '#f0bcc8', '#8e94a3', '#f0f2f5'];
 
 /**
  * Decorative vehicles on mapped main roads: one instanced draw call. A visual simulation element

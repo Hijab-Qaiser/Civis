@@ -118,10 +118,10 @@ function EligibilityOverlay({ data }: { data: RegionRenderData }) {
   if (!zones) return null;
   return (
     <group name="analysis-eligibility">
-      <AreaFill polygons={restricted} color="#f4bbd0" opacity={0.32} y={0.45} />
-      <AreaFill polygons={buildable} color="#b3e7d2" opacity={0.3} y={0.5} />
+      <AreaFill polygons={restricted} color="#f0bcc8" opacity={0.32} y={0.45} />
+      <AreaFill polygons={buildable} color="#b5dfca" opacity={0.3} y={0.5} />
       {zones.proposedRoads.map((p) => (
-        <Line key={p.id} points={Array.from({ length: p.polyline.length / 2 }, (_, i) => [p.polyline[i * 2] as number, 0.8, p.polyline[i * 2 + 1] as number] as [number, number, number])} color={p.built ? '#b3e7d2' : '#a9cef5'} lineWidth={3} dashed={!p.built} dashSize={5} gapSize={4} raycast={noRaycast} />
+        <Line key={p.id} points={Array.from({ length: p.polyline.length / 2 }, (_, i) => [p.polyline[i * 2] as number, 0.8, p.polyline[i * 2 + 1] as number] as [number, number, number])} color={p.built ? '#b5dfca' : '#aecbe8'} lineWidth={3} dashed={!p.built} dashSize={5} gapSize={4} raycast={noRaycast} />
       ))}
     </group>
   );
@@ -142,13 +142,13 @@ function TransportOverlay({ data }: { data: RegionRenderData }) {
   return (
     <group name="analysis-transport">
       <mesh geometry={main} raycast={noRaycast} renderOrder={5}>
-        <meshBasicMaterial color="#c9b8f5" transparent opacity={0.75} depthWrite={false} />
+        <meshBasicMaterial color="#cbbdec" transparent opacity={0.75} depthWrite={false} />
       </mesh>
       <mesh geometry={route} raycast={noRaycast} renderOrder={6}>
-        <meshBasicMaterial color="#a9cef5" transparent opacity={0.95} depthWrite={false} />
+        <meshBasicMaterial color="#aecbe8" transparent opacity={0.95} depthWrite={false} />
       </mesh>
       {t.stops.map((s) => (
-        <Beacon key={s.id} x={s.x} z={s.z} color="#a9cef5" height={12} />
+        <Beacon key={s.id} x={s.x} z={s.z} color="#aecbe8" height={12} />
       ))}
     </group>
   );

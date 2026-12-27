@@ -32,7 +32,7 @@ describe('app navigation', () => {
   it('offers Continue on the home page only when a save exists', async () => {
     const { engine } = createTestEngine();
     renderWithEngine(<App />, engine);
-    await screen.findByRole('link', { name: 'Build your city' });
+    await screen.findByRole('link', { name: 'Play Civis' });
     expect(screen.queryByRole('button', { name: /Continue/ })).not.toBeInTheDocument();
   });
 

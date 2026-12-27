@@ -6,22 +6,22 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'buil
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-mint text-midnight hover:bg-[#c6efde] active:bg-[#a3dcc5] disabled:bg-mint/40',
-  secondary: 'bg-surface-3 text-ink border border-line-strong hover:bg-[#2c3244] disabled:text-muted',
-  ghost: 'bg-transparent text-ink hover:bg-white/5 disabled:text-faint',
-  danger: 'bg-pink/15 text-pink border border-pink/40 hover:bg-pink/25 disabled:opacity-50',
-  build: 'bg-lavender text-midnight hover:bg-[#d6c9f8] active:bg-[#b9a5f0] disabled:bg-lavender/40',
+  primary: 'bg-ink text-midnight hover:bg-white disabled:bg-surface-3 disabled:text-faint',
+  secondary: 'bg-ink/[0.08] text-ink hover:bg-ink/[0.14] disabled:text-faint',
+  ghost: 'bg-transparent text-ink hover:bg-ink/[0.07] disabled:text-faint/70',
+  danger: 'bg-pink/15 text-pink hover:bg-pink/25 disabled:opacity-50',
+  build: 'bg-lavender/15 text-lavender hover:bg-lavender/25 disabled:text-faint',
 };
 
 const SIZES: Record<ButtonSize, string> = {
   // `sm` keeps a 44px hit area on touch screens via the ::after inset below.
-  sm: 'h-9 px-3 text-[13px] gap-1.5 relative after:absolute after:-inset-1 pointer-coarse:after:-inset-[5px]',
-  md: 'h-11 px-4 text-sm gap-2',
-  lg: 'h-13 px-6 text-[15px] gap-2.5',
+  sm: 'h-9 px-3.5 text-[13px] gap-1.5 relative after:absolute after:-inset-1 pointer-coarse:after:-inset-[5px]',
+  md: 'h-11 px-5 text-sm gap-2',
+  lg: 'h-13 px-7 text-base gap-2.5',
 };
 
 const base =
-  'inline-flex items-center justify-center rounded-[10px] font-medium select-none whitespace-nowrap transition-colors duration-150 ease-civis disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center rounded-full font-medium select-none whitespace-nowrap transition-colors duration-200 ease-civis disabled:cursor-not-allowed';
 
 interface CommonProps {
   variant?: ButtonVariant;
@@ -85,7 +85,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         base,
         VARIANTS[variant],
         size === 'lg' ? 'size-13' : 'size-11',
-        pressed ? 'bg-lavender/15 text-lavender ring-1 ring-lavender/40' : '',
+        pressed ? 'bg-ink/[0.13] text-ink' : '',
         className,
       )}
       {...rest}

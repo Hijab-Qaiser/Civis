@@ -172,7 +172,7 @@ test('a road retrofit chosen from the map features list (keyboard path)', async 
 
 for (const region of [
   { id: 'kalma-chowk', label: 'Kalma Chowk' },
-  { id: 'gulberg-liberty', label: 'Gulberg – Liberty Market' },
+  { id: 'gulberg-liberty', label: 'Gulberg' },
   { id: 'lakshmi-chowk', label: 'Lakshmi Chowk' },
 ]) {
   test(`sandbox in ${region.label}: renders within budget and accepts a build`, async ({ page }, testInfo) => {

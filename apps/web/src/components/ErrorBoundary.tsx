@@ -25,15 +25,15 @@ export class ErrorBoundary extends Component<{ children: ReactNode; fallback?: (
     if (this.props.fallback) return this.props.fallback(error, this.reset);
     return (
       <main tabIndex={-1} className="grid min-h-full place-items-center p-6 outline-none">
-        <div className="panel max-w-md p-6">
-          <h1 className="text-xl font-semibold">This screen could not be shown</h1>
-          <p className="mt-2 text-sm text-muted">Your game is still safe in memory. Try again, or go back to the start.</p>
+        <div className="max-w-md">
+          <h1 className="statement text-4xl">This screen could not be shown</h1>
+          <p className="mt-2 text-sm text-muted">Your game is safe. Try again, or go home.</p>
           <p className="mt-3 rounded-lg bg-surface-2 p-3 font-mono text-[12px] text-faint">{error.message}</p>
           <div className="mt-5 flex gap-2">
-            <button type="button" onClick={this.reset} className="h-11 rounded-[10px] bg-mint px-4 text-sm font-medium text-midnight">
+            <button type="button" onClick={this.reset} className="h-11 rounded-full bg-ink px-4 text-sm font-medium text-midnight">
               Try again
             </button>
-            <a href={href('/')} className="inline-flex h-11 items-center rounded-[10px] border border-line-strong px-4 text-sm">
+            <a href={href('/')} className="inline-flex h-11 items-center rounded-full bg-ink/[0.08] px-4 text-sm">
               Home
             </a>
           </div>

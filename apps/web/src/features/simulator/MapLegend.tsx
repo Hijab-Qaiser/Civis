@@ -3,6 +3,7 @@ import type { RegionFile } from '@civis/engine';
 import { useMapUi } from '../../stores/map-ui.ts';
 import { useSettings } from '../../stores/settings.ts';
 import { Toggle } from '../../design-system/controls.tsx';
+import { SWATCHES } from '../../scene/materials.ts';
 import { formatShare } from '../../utilities/format.ts';
 
 /** Counts the legend states as facts about the loaded region (never hard-coded). */
@@ -47,36 +48,32 @@ export function MapLegend({ region, className }: { region: RegionFile; className
 
   return (
     <section aria-label="Map legend and layers" className={className}>
-      <h2 className="text-sm font-semibold">What you are looking at</h2>
-      <ul className="mt-2">
-        <Item swatch={<Swatch style={{ background: '#ddd2c0' }} />} title="Mapped building, mapped height" note={`${f.mapped} of ${f.buildings} buildings`} />
-        <Item
-          swatch={<Swatch className="border border-dashed border-[#7f879a]" style={{ background: distinguish ? '#eef0f3' : '#ddd2c0' }} />}
-          title="Mapped building, estimated height"
-          note={`${f.estimated} of ${f.buildings}: height assumed from the building type, not measured`}
-        />
-        <Item swatch={<Swatch style={{ background: '#666b76' }} />} title="Mapped roads" note={`${f.bridges} bridge and ${f.tunnels} tunnel segments, drawn at their own level`} />
-        <Item swatch={<Swatch style={{ background: '#a6c98f' }} />} title="Mapped parks and green areas" note="Tree positions inside them are decorative" />
-        <Item swatch={<Swatch className="border border-dashed border-lavender" style={{ background: 'rgb(201 184 245 / 0.16)' }} />} title="Build sites (fictional)" note="Game zones for new infrastructure, not real plans" />
-        <Item swatch={<Swatch className="h-0 border-t-2 border-dashed border-blue" style={{ marginTop: 9 }} />} title="Proposed links (fictional)" note="Possible new connections for gameplay" />
-        {massing ? <Item swatch={<Swatch style={{ background: 'rgb(157 163 174 / 0.45)' }} />} title="Illustrative, not mapped" note="Grey blocks suggest density where nothing is mapped" /> : null}
-      </ul>
-      <p className="num mt-2 rounded-lg bg-white/[0.03] px-2.5 py-2 text-[12px] leading-snug text-muted">
-        Mapped buildings cover {formatShare(f.coverage)} of the ground in this square. OpenStreetMap does not include every building here, so empty ground is not necessarily empty in reality.
-        {f.water === 0 ? ' No water is mapped in this area.' : ''}
-      </p>
-
-      <p className="mt-2 text-[12px] leading-snug text-muted">For flood hotspots, coverage, build areas and the transport network, use the analysis bar at the bottom of the map.</p>
-
-      <h3 className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-faint">Layers</h3>
-      <div className="mt-1 divide-y divide-line">
-        <Toggle label="Build sites and proposed links" checked={overlays.buildSites} onChange={(on) => toggleOverlay('buildSites', on)} />
+      <h2 className="text-lg">Layers</h2>
+      <div className="mt-3">
+        <Toggle label="Build sites" checked={overlays.buildSites} onChange={(on) => toggleOverlay('buildSites', on)} />
         <Toggle label="Places of interest" checked={overlays.pois} onChange={(on) => toggleOverlay('pois', on)} />
         <Toggle label="Tunnels and underpasses" checked={overlays.tunnels} onChange={(on) => toggleOverlay('tunnels', on)} />
-        <Toggle label="Distinguish estimated heights" checked={distinguish} onChange={(on) => setSettings({ distinguishEstimatedHeights: on })} />
-        <Toggle label="Illustrative massing" description="Fills unmapped ground with grey blocks. Not real buildings." checked={massing} onChange={(on) => setSettings({ illustrativeMassing: on })} />
-        <Toggle label="Vehicles and weather" description="Decorative: cars follow mapped roads at the simulated congestion; rain and haze appear only during simulated events. Not live traffic or weather." checked={ambient} onChange={(on) => setSettings({ ambientAnimation: on })} />
+        <Toggle label="Mark estimated heights" checked={distinguish} onChange={(on) => setSettings({ distinguishEstimatedHeights: on })} />
+        <Toggle label="Illustrative massing" description="Grey blocks. Not real buildings." checked={massing} onChange={(on) => setSettings({ illustrativeMassing: on })} />
+        <Toggle label="Vehicles and weather" description="Decorative, not live." checked={ambient} onChange={(on) => setSettings({ ambientAnimation: on })} />
       </div>
+      <h3 className="mt-5 text-[12px] text-faint">Legend</h3>
+      <ul className="mt-1">
+        <Item swatch={<Swatch style={{ background: SWATCHES.mapped }} />} title="Building, mapped height" note={`${f.mapped} of ${f.buildings}`} />
+        <Item swatch={<Swatch className="border border-dashed border-faint" style={{ background: distinguish ? SWATCHES.estimated : SWATCHES.mapped }} />} title="Building, estimated height" note={`${f.estimated} of ${f.buildings}: height assumed from the building type, not measured`} />
+        <Item swatch={<Swatch style={{ background: SWATCHES.road }} />} title="Mapped roads" note={`${f.bridges} bridge and ${f.tunnels} tunnel segments`} />
+        <Item swatch={<Swatch style={{ background: SWATCHES.green }} />} title="Mapped green areas" />
+        <Item swatch={<Swatch className="border border-dashed border-lavender bg-lavender/15" />} title="Build sites (fictional)" />
+        <Item swatch={<Swatch className="h-0 border-t-2 border-dashed border-blue" style={{ marginTop: 9 }} />} title="Proposed links (fictional)" />
+        {massing ? <Item swatch={<Swatch style={{ background: 'rgb(157 163 174 / 0.45)' }} />} title="Illustrative, not mapped" /> : null}
+      </ul>
+      <details className="disclosure mt-3 border-t border-line text-[13px] text-muted">
+        <summary className="hover:text-ink">About this map</summary>
+        <p className="num pb-2 leading-relaxed text-faint">
+          Mapped buildings cover {formatShare(f.coverage)} of the ground in this square. OpenStreetMap does not include every building here, so empty ground is not necessarily empty in reality.
+          {f.water === 0 ? ' No water is mapped in this area.' : ''} Trees are decorative.
+        </p>
+      </details>
     </section>
   );
 }

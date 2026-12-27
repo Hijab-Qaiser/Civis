@@ -1,13 +1,17 @@
-import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
+import { useMemo, useState, type DragEvent } from 'react';
 import type { Blueprint, GameState, WorkshopBaseDefinition } from '@civis/engine';
-import { AlertTriangle, ArrowLeft, Copy, Expand, Hammer, LayoutGrid, Minimize2, Plus, Save, Trash2, Wrench } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Copy, Expand, LayoutGrid, Minimize2, Trash2 } from 'lucide-react';
+import busStation from '../../assets/renders/base-bus-station.webp';
+import communityHub from '../../assets/renders/base-community-hub.webp';
+import parkPavilion from '../../assets/renders/base-park-pavilion.webp';
+import stormwater from '../../assets/renders/base-water-station.webp';
+import { PageHeader } from '../../components/PageHeader.tsx';
 import { RequireGame } from '../../components/RequireGame.tsx';
 import { useEngine } from '../../engine-adapter/engine-context.tsx';
 import { presentErrors } from '../../engine-adapter/errors.ts';
 import { Button, IconButton } from '../../design-system/Button.tsx';
 import { Dialog } from '../../design-system/Dialog.tsx';
 import { Meter } from '../../design-system/controls.tsx';
-import { Wordmark } from '../../design-system/Wordmark.tsx';
 import { href, navigate } from '../../routes/router.ts';
 import { useBuild } from '../../stores/build.ts';
 import { useMapUi } from '../../stores/map-ui.ts';
@@ -15,35 +19,16 @@ import { toast } from '../../stores/toasts.ts';
 import { addComponent, useWorkshop } from '../../stores/workshop.ts';
 import { formatNumber, formatPC } from '../../utilities/format.ts';
 import { cx } from '../../utilities/cx.ts';
-import { CATEGORY_BY_ID } from '../simulator/build/categories.ts';
 import { ComponentPalette, componentStatuses } from './ComponentPalette.tsx';
 import { WorkshopStage } from './WorkshopStage.tsx';
+
+/** Rendered from the bases' own 3D models (tools/renders.capture.ts). */
+const BASE_PICTURES: Readonly<Record<string, string>> = { 'base-bus-station': busStation, 'base-community-hub': communityHub, 'base-park-pavilion': parkPavilion, 'base-water-station': stormwater };
+const shortBase = (name: string) => name.replace(/ base$/i, '');
 
 /** Infrastructure Workshop: design custom infrastructure from a base and components. */
 export default function WorkshopPage() {
   return <RequireGame what="the Infrastructure Workshop">{(state) => <Workshop state={state} />}</RequireGame>;
-}
-
-function Header({ children }: { children?: ReactNode }) {
-  return (
-    <header className="flex items-center gap-2 border-b border-line px-3 py-2 md:px-5">
-      <a href={href('/play')} className="inline-flex size-11 items-center justify-center rounded-[10px] text-muted hover:bg-white/5 hover:text-ink" aria-label="Back to the city">
-        <ArrowLeft aria-hidden className="size-[18px]" />
-      </a>
-      <a href={href('/')} aria-label="Civis home" className="hidden sm:block">
-        <Wordmark size="sm" />
-      </a>
-      <span aria-hidden className="hidden text-faint sm:inline">
-        /
-      </span>
-      <h1 data-route-focus tabIndex={-1} className="flex items-center gap-2 truncate text-base font-medium outline-none">
-        <Wrench aria-hidden className="size-4 text-lavender" />
-        <span className="hidden sm:inline">Infrastructure Workshop</span>
-        <span className="sm:hidden">Workshop</span>
-      </h1>
-      <div className="ml-auto flex items-center gap-2">{children}</div>
-    </header>
-  );
 }
 
 function Workshop({ state }: { state: GameState }) {
@@ -52,7 +37,7 @@ function Workshop({ state }: { state: GameState }) {
   const baseId = useWorkshop((s) => s.baseId);
   const base = catalog.bases.find((b) => b.id === baseId);
   return (
-    <main id="main" className="flex h-dvh flex-col bg-midnight">
+    <main id="main" className="relative flex h-dvh flex-col bg-midnight">
       {base ? <Editor state={state} base={base} /> : <Start state={state} bases={catalog.bases} />}
     </main>
   );
@@ -62,65 +47,52 @@ function Workshop({ state }: { state: GameState }) {
 function Start({ state, bases }: { state: GameState; bases: readonly WorkshopBaseDefinition[] }) {
   const engine = useEngine();
   return (
-    <>
-      <Header />
-      <div className="mx-auto w-full max-w-6xl flex-1 overflow-y-auto px-4 py-6 md:px-8">
-        <p className="max-w-2xl text-sm text-muted">Design your own infrastructure: choose a base structure, then add materials, roofing, energy, water, accessibility, capacity and amenity components. Every cost and score is a gameplay value calculated by the simulation, not an engineering estimate.</p>
-        <h2 className="mt-6 text-lg font-semibold">Start a new design</h2>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="min-h-0 flex-1 overflow-y-auto pb-12">
+      <PageHeader title="Workshop" back="/play" backLabel="Back to the city" note="Pick a structure and make it yours." />
+      <div className="mx-auto max-w-[1440px] px-5 md:px-12">
+        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-12 lg:grid-cols-4 lg:gap-x-5">
           {bases.map((b) => {
-            const cat = CATEGORY_BY_ID[b.category];
+            const name = shortBase(b.name);
+            const picture = BASE_PICTURES[b.id];
             return (
-              <li key={b.id} className="panel flex flex-col p-4">
-                <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-lavender">
-                  <cat.icon aria-hidden className="size-3.5" /> {cat.label}
-                </p>
-                <h3 className="mt-1 font-semibold">{b.name}</h3>
-                <p className="mt-1 flex-1 text-[13px] leading-snug text-muted">{b.description}</p>
-                <dl className="num mt-3 grid grid-cols-2 gap-y-1 text-[12px]">
-                  <dt className="text-faint">From</dt>
-                  <dd className="text-right">{formatPC(b.cost)}</dd>
-                  <dt className="text-faint">Capacity</dt>
-                  <dd className="text-right">
-                    {formatNumber(b.capacity.value)} {b.capacity.unit}
-                  </dd>
-                  <dt className="text-faint">Footprint</dt>
-                  <dd className="text-right">
-                    {b.footprint.width} × {b.footprint.depth} m
-                  </dd>
-                </dl>
-                <Button className="mt-4" variant="build" icon={Plus} onClick={() => useWorkshop.getState().newDesign(b.id, `My ${b.name.replace(/ base$/i, '').toLowerCase()}`)}>
-                  Design from this base
-                </Button>
+              <li key={b.id} title={b.description}>
+                <button type="button" onClick={() => useWorkshop.getState().newDesign(b.id, `My ${name.toLowerCase()}`)} aria-label={`Design a ${name.toLowerCase()}`} aria-describedby={`base-${b.id}`} className="group block w-full text-left">
+                  <span className="block aspect-[4/5] overflow-hidden rounded-3xl bg-surface-1">
+                    {picture ? <img src={picture} alt="" width={640} height={800} className="size-full object-cover transition-transform duration-[1200ms] ease-civis group-hover:scale-[1.05]" /> : null}
+                  </span>
+                  <span className="mt-4 block text-lg font-medium leading-tight tracking-tight">{name}</span>
+                  <span className="num mt-1 block text-sm text-muted">From {formatPC(b.cost)}</span>
+                </button>
+                <span id={`base-${b.id}`} className="sr-only">
+                  {b.description} Capacity {formatNumber(b.capacity.value)} {b.capacity.unit}. Footprint {b.footprint.width} × {b.footprint.depth} m.
+                </span>
               </li>
             );
           })}
         </ul>
-        <h2 className="mt-8 text-lg font-semibold">Your designs</h2>
-        {state.blueprints.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Saved designs appear here and in the city’s Build menu.</p>
-        ) : (
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {state.blueprints.map((b) => {
-              const stats = engine.calculateBlueprintStats({ baseId: b.baseId, components: b.components });
-              return (
-                <li key={b.id}>
-                  <button type="button" onClick={() => useWorkshop.getState().load(b)} className="panel w-full p-3 text-left hover:border-line-strong">
-                    <span className="flex justify-between gap-2">
-                      <span className="truncate font-medium">{b.name}</span>
-                      <span className="num text-[12px] text-faint">v{b.version}</span>
-                    </span>
-                    <span className="num mt-0.5 block text-[12px] text-muted">
-                      {formatPC(stats.constructionCost)} · {b.components.length} components · {stats.valid ? 'ready to build' : 'unfinished'}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {state.blueprints.length > 0 ? (
+          <section aria-labelledby="saved-designs" className="mt-16">
+            <h2 id="saved-designs" className="text-2xl">
+              Your designs
+            </h2>
+            <ul className="mt-3 divide-y divide-line">
+              {state.blueprints.map((b) => {
+                const stats = engine.calculateBlueprintStats({ baseId: b.baseId, components: b.components });
+                return (
+                  <li key={b.id}>
+                    <button type="button" onClick={() => useWorkshop.getState().load(b)} className="group flex min-h-16 w-full items-center gap-4 text-left">
+                      <span className="min-w-0 flex-1 truncate font-medium">{b.name}</span>
+                      <span className="num text-sm text-muted">{stats.valid ? formatPC(stats.constructionCost) : 'Unfinished'}</span>
+                      <ArrowRight aria-hidden className="size-4 text-muted transition-transform duration-300 group-hover:translate-x-1" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -140,8 +112,8 @@ function Editor({ state, base }: { state: GameState; base: WorkshopBaseDefinitio
   const editingId = useWorkshop((s) => s.editingId);
   const dirty = useWorkshop((s) => s.dirty);
   const exploded = useWorkshop((s) => s.exploded);
-  const focus = useWorkshop((s) => s.focus);
   const [tab, setTab] = useState<'parts' | 'stats'>('parts');
+  const [details, setDetails] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [dropActive, setDropActive] = useState(false);
@@ -167,7 +139,7 @@ function Editor({ state, base }: { state: GameState; base: WorkshopBaseDefinitio
       return null;
     }
     useWorkshop.getState().markSaved(r.value.blueprint.id);
-    toast({ tone: 'success', title: `Saved “${r.value.blueprint.name}” (version ${r.value.blueprint.version})`, body: validation.valid ? 'Ready to build in the city.' : 'Saved as unfinished: complete it to build it.' });
+    toast({ tone: 'success', title: `Saved “${r.value.blueprint.name}” (version ${r.value.blueprint.version})`, body: validation.valid ? 'Ready to build in the city.' : 'Not finished yet.' });
     return r.value.blueprint.id;
   };
 
@@ -197,103 +169,100 @@ function Editor({ state, base }: { state: GameState; base: WorkshopBaseDefinitio
 
   const issues = validation.issues;
 
-  const statsPanel = (
-    <section aria-label="Design statistics" className="space-y-4">
-      <div>
-        <dl className="num grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px]">
-          <StatRow label="Construction" value={formatPC(stats.constructionCost)} />
-          <StatRow label="Upkeep" value={`${formatPC(stats.maintenanceCost)} / turn`} />
-          <StatRow label="Capacity" value={`${formatNumber(Math.round(stats.capacity))} ${stats.capacityUnit}`} />
-          <StatRow label="Footprint" value={`${formatNumber(stats.footprint.width)} × ${formatNumber(stats.footprint.depth)} m`} />
-          <StatRow label="Energy use" value={`${formatNumber(stats.energyDemandMWh)} MWh / turn`} />
-          <StatRow label="Renewable" value={`${formatNumber(stats.renewableMWh)} MWh / turn`} />
-        </dl>
-      </div>
-      <div className="space-y-2.5">
-        {(
-          [
-            ['Sustainability', stats.sustainabilityScore, 'var(--color-mint)'],
-            ['Accessibility', stats.accessibilityScore, 'var(--color-lavender)'],
-            ['Overall performance', stats.performanceScore, 'var(--color-blue)'],
-          ] as const
-        ).map(([label, v, color]) => (
-          <div key={label}>
-            <div className="num flex justify-between text-[12px]">
-              <span className="text-muted">{label}</span>
-              <span>{Math.round(v)} / 100</span>
-            </div>
-            <div className="mt-1">
-              <Meter label={label} value={v} color={color} />
-            </div>
-          </div>
+  const scores = [
+    ['Sustainability', stats.sustainabilityScore, 'var(--color-mint)'],
+    ['Accessibility', stats.accessibilityScore, 'var(--color-lavender)'],
+    ['Performance', stats.performanceScore, 'var(--color-blue)'],
+  ] as const;
+  const status =
+    issues.length > 0 ? (
+      <ul aria-label="Design issues" className="space-y-1.5">
+        {issues.map((i, n) => (
+          <li key={n} className="flex gap-2 text-[13px] leading-snug text-pink">
+            <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" /> {i.message}
+          </li>
         ))}
-      </div>
-      {issues.length > 0 ? (
-        <ul aria-label="Design issues" className="space-y-1 rounded-xl border border-pink/30 bg-pink/5 p-2.5">
-          {issues.map((i, n) => (
-            <li key={n} className="flex gap-1.5 text-[12px] leading-snug text-pink">
-              <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" /> {i.message}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rounded-xl border border-mint/30 bg-mint/5 p-2.5 text-[12px] text-mint">Complete: this design can be built.</p>
-      )}
-      <details className="text-[12px]">
-        <summary className="min-h-9 cursor-pointer py-2 text-ink">Cost breakdown</summary>
-        <ul className="divide-y divide-line">
-          {stats.costBreakdown.map((l) => (
-            <li key={l.id} className="num flex justify-between gap-2 py-1.5">
-              <span className="text-muted">
-                {l.name}
-                {l.count > 1 ? ` × ${l.count}` : ''}
-              </span>
-              <span>
-                {formatPC(l.cost)} <span className="text-faint">+{formatPC(l.maintenance)}/turn</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </details>
-      <p className="text-[11px] leading-snug text-faint">Gameplay values from the simulation’s editable assumptions, not engineering estimates.</p>
-    </section>
+      </ul>
+    ) : (
+      <p className="flex items-center gap-2 text-[13px] text-mint">
+        <Check aria-hidden className="size-3.5" /> Ready to build
+      </p>
+    );
+  const figures = (
+    <dl className="num grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+      <StatRow label="Cost" value={formatPC(stats.constructionCost)} />
+      <StatRow label="Upkeep" value={`${formatPC(stats.maintenanceCost)} / turn`} />
+      <StatRow label="Capacity" value={`${formatNumber(Math.round(stats.capacity))} ${stats.capacityUnit}`} />
+      <StatRow label="Footprint" value={`${formatNumber(stats.footprint.width)} × ${formatNumber(stats.footprint.depth)} m`} />
+      <StatRow label="Energy use" value={`${formatNumber(stats.energyDemandMWh)} MWh / turn`} />
+      <StatRow label="Renewable" value={`${formatNumber(stats.renewableMWh)} MWh / turn`} />
+    </dl>
   );
+  const breakdown = (
+    <details className="disclosure text-[13px]">
+      <summary className="text-muted hover:text-ink">Cost breakdown</summary>
+      <ul className="space-y-1.5 pb-2">
+        {stats.costBreakdown.map((l) => (
+          <li key={l.id} className="num flex justify-between gap-3">
+            <span className="text-muted">
+              {l.name}
+              {l.count > 1 ? ` × ${l.count}` : ''}
+            </span>
+            <span title={`${formatPC(l.maintenance)} upkeep per turn`}>{formatPC(l.cost)}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+  const meters = scores.map(([label, v, color]) => (
+    <div key={label} className="min-w-0 flex-1">
+      <p className="num flex items-baseline justify-between gap-2 text-[12px] text-muted">
+        {label} <span className="text-[15px] font-medium text-ink">{Math.round(v)}</span>
+      </p>
+      <div className="mt-2">
+        <Meter label={label} value={v} color={color} compact />
+      </div>
+    </div>
+  ));
+
+  const duplicate = () => {
+    if (!editingId) return;
+    const r = engine.duplicateBlueprint(editingId);
+    if (r.ok) {
+      useWorkshop.getState().load(r.value.blueprint);
+      toast({ tone: 'success', title: `Created “${r.value.blueprint.name}”` });
+    } else toast({ tone: 'error', title: presentErrors(r.errors).headline });
+  };
 
   return (
     <>
-      <Header>
-        <span className="hidden text-[12px] text-faint md:inline">{dirty ? 'Unsaved changes' : saved ? `Saved · v${saved.version}` : ''}</span>
-        <Button size="sm" icon={Save} onClick={() => save()} disabled={!validation.savable || over}>
-          Save
-        </Button>
-        <Button size="sm" variant="primary" icon={Hammer} onClick={placeInCity} disabled={!validation.valid || over}>
-          <span className="hidden sm:inline">Place in city</span>
-          <span className="sm:hidden">Place</span>
-        </Button>
-      </Header>
+      <header className="pointer-events-none z-20 flex items-start justify-between gap-2 p-2 lg:absolute lg:inset-x-0 lg:top-0 lg:p-4">
+        <div className="pointer-events-auto flex h-14 min-w-0 items-center pr-2">
+          <a href={href('/play')} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-ink/[0.07] hover:text-ink" aria-label="Back to the city" title="Back to the city">
+            <ArrowLeft aria-hidden className="size-[18px]" />
+          </a>
+          <h1 data-route-focus tabIndex={-1} className="ml-1 truncate text-[15px] outline-none">
+            Workshop
+          </h1>
+          <span aria-live="polite" className="ml-3 hidden whitespace-nowrap text-[13px] text-muted md:inline">
+            {dirty ? 'Unsaved changes' : saved ? `Saved, version ${saved.version}` : ''}
+          </span>
+        </div>
+        <div className="pointer-events-auto flex h-14 items-center gap-1.5">
+          <Button onClick={() => save()} disabled={!validation.savable || over} className="max-md:px-4">
+            Save design
+          </Button>
+          <Button variant="primary" onClick={placeInCity} disabled={!validation.valid || over} className="max-md:px-4">
+            Place in city
+          </Button>
+        </div>
+      </header>
 
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(16rem,44dvh)_1fr] lg:grid-cols-[340px_1fr_320px] lg:grid-rows-1">
-        {/* Parts (left on desktop) */}
-        <aside className={cx('min-h-0 overflow-y-auto border-line p-4 lg:order-1 lg:block lg:border-r', tab !== 'parts' && 'max-lg:hidden', 'max-lg:order-2')}>
-          <label className="block">
-            <span className="text-[12px] text-muted">Design name</span>
-            <input value={name} maxLength={40} onChange={(e) => useWorkshop.getState().setName(e.target.value)} className="mt-1 h-11 w-full rounded-[10px] border border-line bg-surface-2 px-3 text-sm outline-none focus:border-line-strong" />
-          </label>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <p className="text-[12px] text-muted">
-              Base: <span className="text-ink">{base.name}</span>
-            </p>
-            <Button size="sm" variant="ghost" icon={LayoutGrid} onClick={() => (dirty ? setConfirmLeave(true) : useWorkshop.getState().clear())}>
-              All designs
-            </Button>
-          </div>
-          <p className="mt-3 hidden text-[12px] text-faint lg:block">Drag components onto the model, or use the + buttons.</p>
-          <ComponentPalette base={base} className="mt-3" />
-        </aside>
-
-        {/* Stage */}
+      <div className="flex min-h-0 flex-1 flex-col lg:static">
+        {/* The model fills the studio; everything else floats over it. */}
         <div
-          className={cx('relative min-h-0 lg:order-2', dropActive && 'ring-2 ring-inset ring-lavender')}
+          data-studio
+          className={cx('relative h-[42dvh] shrink-0 lg:absolute lg:inset-0 lg:h-auto', dropActive && 'ring-2 ring-inset ring-lavender')}
           onDragOver={(e) => {
             if (e.dataTransfer.types.includes('application/x-civis-component')) {
               e.preventDefault();
@@ -304,56 +273,67 @@ function Editor({ state, base }: { state: GameState; base: WorkshopBaseDefinitio
           onDrop={onDrop}
         >
           <WorkshopStage baseId={base.id} footprint={footprint} components={components} labels={labels} className="absolute inset-0" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
-            <div className="panel pointer-events-auto px-3 py-2">
-              <p className="text-sm font-semibold">{name || 'Untitled design'}</p>
-              <p className="num text-[12px] text-muted">
-                {formatPC(stats.constructionCost)} · {components.reduce((n, c) => n + c.count, 0)} components
-              </p>
-            </div>
-            <Button size="sm" className="pointer-events-auto" icon={exploded ? Minimize2 : Expand} aria-pressed={exploded} onClick={() => useWorkshop.getState().setExploded(!exploded)}>
-              {exploded ? 'Assemble' : 'Exploded view'}
-            </Button>
-          </div>
-          {focus ? (
-            <p aria-live="polite" className="panel pointer-events-none absolute bottom-3 left-3 px-3 py-1.5 text-[12px]">
-              {labels.get(focus) ?? focus}
-            </p>
-          ) : null}
-          <div className="absolute bottom-3 right-3 flex gap-1">
+          <div className="panel absolute bottom-3 right-2 flex items-center rounded-full! p-1 lg:bottom-auto lg:right-4 lg:top-1/2 lg:-translate-y-1/2 lg:flex-col">
+            <IconButton icon={exploded ? Minimize2 : Expand} label={exploded ? 'Assemble' : 'Exploded view'} pressed={exploded} onClick={() => useWorkshop.getState().setExploded(!exploded)} />
             {editingId ? (
               <>
-                <IconButton
-                  icon={Copy}
-                  label="Duplicate this design"
-                  className="panel"
-                  onClick={() => {
-                    const r = engine.duplicateBlueprint(editingId);
-                    if (r.ok) {
-                      useWorkshop.getState().load(r.value.blueprint);
-                      toast({ tone: 'success', title: `Created “${r.value.blueprint.name}”` });
-                    } else toast({ tone: 'error', title: presentErrors(r.errors).headline });
-                  }}
-                />
-                <IconButton icon={Trash2} label="Delete this design" className="panel" onClick={() => setConfirmDelete(true)} />
+                <IconButton icon={Copy} label="Duplicate this design" onClick={duplicate} />
+                <IconButton icon={Trash2} label="Delete this design" onClick={() => setConfirmDelete(true)} />
               </>
             ) : null}
           </div>
         </div>
 
-        {/* Stats (right on desktop) */}
-        <aside className={cx('min-h-0 overflow-y-auto border-line p-4 lg:order-3 lg:block lg:border-l', tab !== 'stats' && 'max-lg:hidden', 'max-lg:order-2')}>{statsPanel}</aside>
+        {/* Library */}
+        <aside className={cx('flex min-h-0 flex-1 flex-col px-5 pt-4 lg:panel lg:absolute lg:bottom-4 lg:left-4 lg:top-[5.25rem] lg:w-[330px] lg:rounded-3xl! lg:p-5', tab !== 'parts' && 'max-lg:hidden')}>
+          <div className="flex shrink-0 items-center gap-1">
+            <input
+              aria-label="Design name"
+              value={name}
+              maxLength={40}
+              onChange={(e) => useWorkshop.getState().setName(e.target.value)}
+              className="-ml-2 h-11 min-w-0 flex-1 rounded-xl bg-transparent px-2 font-display text-xl font-medium tracking-tight outline-none transition-colors hover:bg-ink/[0.05] focus:bg-ink/[0.08]"
+            />
+            <IconButton icon={LayoutGrid} label="All designs" className="-mr-2" onClick={() => (dirty ? setConfirmLeave(true) : useWorkshop.getState().clear())} />
+          </div>
+          <p className="shrink-0 text-[13px] text-muted">{shortBase(base.name)}</p>
+          <ComponentPalette base={base} className="mt-4 min-h-0 flex-1" />
+        </aside>
+
+        {/* Live figures: a bar on wide screens, a tab on phones. */}
+        <section aria-label="Design statistics" className="pointer-events-none absolute bottom-4 left-[23rem] right-4 hidden flex-col items-center gap-2 lg:flex">
+          {details ? <div className="panel panel-in pointer-events-auto w-full max-w-[21rem] self-end space-y-2 rounded-3xl! p-5">{figures}{breakdown}</div> : null}
+          <div className="panel pointer-events-auto w-full max-w-3xl rounded-3xl! px-6 py-4">
+            <div className="flex items-end gap-7">
+              <div className="shrink-0">
+                <p className="text-[12px] text-muted">Cost</p>
+                <p className="num mt-1 text-xl font-medium leading-none tracking-tight">{formatPC(stats.constructionCost)}</p>
+              </div>
+              {meters}
+              <Button size="sm" variant="ghost" aria-expanded={details} onClick={() => setDetails((d) => !d)} className="-mr-2">
+                Details
+              </Button>
+            </div>
+            <div className="mt-4 border-t border-line pt-3">{status}</div>
+          </div>
+        </section>
+        <section aria-label="Design statistics" className={cx('min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 lg:hidden', tab !== 'stats' && 'hidden')}>
+          {status}
+          <div className="flex gap-4">{meters}</div>
+          {figures}
+          {breakdown}
+        </section>
       </div>
 
-      {/* Mobile tabs */}
-      <nav aria-label="Workshop panels" className="flex border-t border-line lg:hidden">
+      {/* Phone tabs */}
+      <nav aria-label="Workshop panels" className="flex shrink-0 gap-1 border-t border-line p-1.5 lg:hidden">
         {(
           [
             ['parts', 'Components'],
             ['stats', `Stats · ${formatPC(stats.constructionCost)}`],
           ] as const
         ).map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className="min-h-12 flex-1 text-sm text-muted aria-pressed:bg-white/[0.06] aria-pressed:text-ink">
+          <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className="min-h-12 flex-1 rounded-full text-sm text-muted aria-pressed:bg-ink/[0.1] aria-pressed:text-ink">
             {label}
           </button>
         ))}
@@ -385,7 +365,7 @@ function Editor({ state, base }: { state: GameState; base: WorkshopBaseDefinitio
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         title={`Delete “${saved?.name ?? name}”?`}
-        description="Anything already built from it stays in the city unchanged. To bring the design back, use Undo in the city."
+        description="What you built from it stays. Undo in the city brings it back."
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmDelete(false)}>

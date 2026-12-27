@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CivisEngine, GameState } from '@civis/engine';
-import { BarChart3, CalendarDays, CircleHelp, FileText, MoreHorizontal, RotateCcw, Save, Settings, Wrench } from 'lucide-react';
+import { BarChart3, CalendarDays, CircleHelp, FileText, Layers, MoreHorizontal, RotateCcw, Save, Settings, Wrench } from 'lucide-react';
 import { manualSlot } from '../../../engine-adapter/autosave.ts';
 import { useEngine } from '../../../engine-adapter/engine-context.tsx';
 import { presentErrors } from '../../../engine-adapter/errors.ts';
@@ -19,10 +19,10 @@ export function saveLabel(state: GameState, scenarioName: string | null | undefi
 
 export function saveNow(engine: CivisEngine, state: GameState, scenarioName: string | null | undefined) {
   const r = engine.saveGame(manualSlot(state), saveLabel(state, scenarioName));
-  toast(r.ok ? { tone: 'success', title: 'Game saved in this browser', body: 'Continue it later from the home page or Settings.' } : { tone: 'error', title: presentErrors(r.errors).headline }, 3500);
+  toast(r.ok ? { tone: 'success', title: 'Game saved in this browser' } : { tone: 'error', title: presentErrors(r.errors).headline }, 3500);
 }
 
-const linkClass = 'inline-flex size-11 items-center justify-center rounded-[10px] text-muted hover:bg-white/5 hover:text-ink';
+const linkClass = 'inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-ink/[0.07] hover:text-ink';
 
 /** Takes the city picture before leaving for the dashboard or report. */
 function snap(state: GameState) {
@@ -45,20 +45,8 @@ export function WorkshopLink({ className }: { className?: string }) {
   );
 }
 
-/** Desktop: inline actions. */
-export function DesktopActions({ state, scenarioName }: { state: GameState; scenarioName: string | null | undefined }) {
-  const engine = useEngine();
-  return (
-    <>
-      <IconButton icon={Save} label="Save the game" onClick={() => saveNow(engine, state, scenarioName)} />
-      <WorkshopLink />
-      <IconButton icon={CircleHelp} label="Quick tour" onClick={() => useTutorial.getState().start()} />
-    </>
-  );
-}
-
-/** Phones: the less frequent actions behind one menu button. */
-export function GameMenu({ state, scenarioName, onReset }: { state: GameState; scenarioName: string | null | undefined; onReset: () => void }) {
+/** Everything done less often, behind one button. Opens beside the rail on desktop, below on phones. */
+export function GameMenu({ state, scenarioName, onReset, onLayers, side = 'below' }: { state: GameState; scenarioName: string | null | undefined; onReset: () => void; onLayers?: () => void; side?: 'below' | 'right' }) {
   const engine = useEngine();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -77,15 +65,20 @@ export function GameMenu({ state, scenarioName, onReset }: { state: GameState; s
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
-  const item = 'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink hover:bg-white/5';
+  const item = 'flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm text-ink hover:bg-ink/[0.07]';
   return (
     <div ref={root} className="relative">
       <IconButton icon={MoreHorizontal} label="Game menu" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)} />
       {open ? (
-        <div className="panel absolute right-0 top-12 z-50 w-56 p-1 shadow-panel">
+        <div className={cx('panel panel-in absolute z-50 w-56 p-1.5', side === 'right' ? 'bottom-0 left-13' : 'right-0 top-13')}>
           <button type="button" className={item} onClick={() => (setOpen(false), saveNow(engine, state, scenarioName))}>
             <Save aria-hidden className="size-4 text-muted" /> Save the game
           </button>
+          {onLayers ? (
+            <button type="button" className={item} onClick={() => (setOpen(false), onLayers())}>
+              <Layers aria-hidden className="size-4 text-muted" /> Layers
+            </button>
+          ) : null}
           <a href={href('/impact')} className={item} onClick={() => snap(state)}>
             <BarChart3 aria-hidden className="size-4 text-muted" /> Impact dashboard
           </a>
@@ -112,10 +105,10 @@ export function EventBanner({ state, className }: { state: GameState; className?
   const events = ambientFor(state, null).events;
   if (events.length === 0) return null;
   return (
-    <div role="status" className={cx('panel flex items-center gap-2 px-3 py-1.5 text-[12px]', className)}>
-      <CalendarDays aria-hidden className="size-4 shrink-0 text-blue" />
+    <div role="status" className={cx('panel panel-in flex items-center gap-2 rounded-full! px-4 py-2 text-[13px]', className)}>
+      <CalendarDays aria-hidden className="size-3.5 shrink-0 text-blue" />
       <span className="min-w-0 truncate">
-        <span className="font-medium">{events.join(', ')}</span> <span className="text-faint">· simulated event</span>
+        <span className="font-medium">{events.join(', ')}</span> <span className="text-muted">simulated event</span>
       </span>
     </div>
   );

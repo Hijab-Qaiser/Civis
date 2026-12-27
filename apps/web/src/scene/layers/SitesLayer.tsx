@@ -51,10 +51,10 @@ export function SitesLayer({ zones, proposedRoads, materials }: { zones: readonl
     <group name="fictional-sites">
       <mesh geometry={fill} material={materials.zoneFill} raycast={() => {}} renderOrder={3} />
       {outlines.map((o) => (
-        <Line key={o.id} points={o.pts} color="#c9b8f5" lineWidth={1.6} dashed dashSize={4} gapSize={3} raycast={() => {}} />
+        <Line key={o.id} points={o.pts} color="#cbbdec" lineWidth={1.6} dashed dashSize={4} gapSize={3} raycast={() => {}} />
       ))}
       {links.map((l) => (
-        <Line key={l.id} points={l.pts} color="#a9cef5" lineWidth={2.4} dashed dashSize={5} gapSize={4} raycast={() => {}} />
+        <Line key={l.id} points={l.pts} color="#aecbe8" lineWidth={2.4} dashed dashSize={5} gapSize={4} raycast={() => {}} />
       ))}
     </group>
   );

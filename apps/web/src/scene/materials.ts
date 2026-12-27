@@ -6,14 +6,18 @@ import { Color, DoubleSide, LineDashedMaterial, MeshStandardMaterial, type Mater
 import type { RoadGroup } from './geometry/roads.ts';
 
 export const ROAD_COLORS: Record<RoadGroup['key'], string> = {
-  major: '#666b76',
-  minor: '#82868f',
-  service: '#9a9ca2',
-  path: '#c2b9a8',
-  busway: '#8ea7c9',
-  tunnel: '#6c7fa3',
-  'deck-sides': '#8d9098',
+  major: '#2d2b2a',
+  minor: '#3a3735',
+  service: '#474340',
+  path: '#857d72',
+  busway: '#5f7896',
+  tunnel: '#5c6e8f',
+  'deck-sides': '#7d7468',
 };
+
+/** Ground and swatch colours the legend repeats, so the key always matches the model. */
+export const GROUND_COLOR = '#68635c';
+export const SWATCHES = { mapped: '#e4dccf', estimated: '#eef0f3', road: ROAD_COLORS.minor, green: '#7c9470' } as const;
 
 export interface CityMaterials {
   readonly buildingMapped: MeshStandardMaterial;
@@ -22,6 +26,7 @@ export interface CityMaterials {
   readonly roads: Record<RoadGroup['key'], MeshStandardMaterial>;
   readonly pillar: MeshStandardMaterial;
   readonly area: MeshStandardMaterial;
+  readonly landUse: MeshStandardMaterial;
   readonly plinthTop: MeshStandardMaterial;
   readonly plinthSide: MeshStandardMaterial;
   readonly table: MeshStandardMaterial;
@@ -54,17 +59,20 @@ export function createCityMaterials(): CityMaterials {
     buildingEstimated: std('#ffffff', { vertexColors: true, roughness: 0.9, transparent: true, opacity: 0.93 }),
     estimatedRoofLine: new LineDashedMaterial({ color: '#7f879a', dashSize: 2.2, gapSize: 1.6, transparent: true, opacity: 0.9 }),
     roads,
-    pillar: std('#9a9ca3'),
+    pillar: std('#857b6e'),
+    // The flat layers lie about a centimetre apart, too close for the depth buffer from the air. Each
+    // lower one is pushed back, which settles their order without lifting anything above the streets.
     area: std('#ffffff', { vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -0.5 }),
-    plinthTop: std('#d5ccba', { roughness: 1 }),
-    plinthSide: std('#262b37', { roughness: 0.8 }),
-    table: std('#12151d', { roughness: 1 }),
+    landUse: std('#ffffff', { vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }),
+    plinthTop: std(GROUND_COLOR, { roughness: 1, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }),
+    plinthSide: std('#383430', { roughness: 0.8 }),
+    table: std('#171412', { roughness: 1 }),
     canopy: std('#ffffff', { roughness: 0.82, flatShading: true }),
-    trunk: std('#8a7462'),
+    trunk: std('#6a5848'),
     poi: std('#ffffff', { roughness: 0.6 }),
-    zoneFill: std('#c9b8f5', { transparent: true, opacity: 0.14, depthWrite: false }),
+    zoneFill: std('#cbbdec', { transparent: true, opacity: 0.14, depthWrite: false }),
     massing: std('#9da3ae', { transparent: true, opacity: 0.32, depthWrite: false }),
-    highlight: std('#c9b8f5', { emissive: new Color('#c9b8f5'), emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }),
+    highlight: std('#cbbdec', { emissive: new Color('#cbbdec'), emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }),
   };
   const all: Material[] = [
     mats.buildingMapped,
@@ -73,6 +81,7 @@ export function createCityMaterials(): CityMaterials {
     ...Object.values(roads),
     mats.pillar,
     mats.area,
+    mats.landUse,
     mats.plinthTop,
     mats.plinthSide,
     mats.table,

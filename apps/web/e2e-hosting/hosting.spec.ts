@@ -13,7 +13,7 @@ test('the production build plays, saves and reloads from a sub-path under a host
   // The test handle must not ship.
   expect(await page.evaluate(() => '__civis' in window)).toBe(false);
 
-  await page.getByRole('link', { name: 'Build your city' }).click();
+  await page.getByRole('link', { name: 'Play Civis' }).first().click();
   await page.getByRole('button', { name: /^Start Floodproof/ }).click();
   await expect(page.locator('canvas')).toBeVisible();
   await page.getByRole('button', { name: 'Skip tour' }).click();

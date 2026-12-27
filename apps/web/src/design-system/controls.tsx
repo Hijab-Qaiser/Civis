@@ -21,10 +21,10 @@ export function Toggle({ checked, onChange, label, description, disabled }: { ch
         onClick={() => onChange(!checked)}
         className={cx(
           'relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:opacity-50',
-          checked ? 'border-mint/60 bg-mint/25' : 'border-line-strong bg-surface-3',
+          checked ? 'border-transparent bg-ink' : 'border-line-strong bg-transparent',
         )}
       >
-        <span aria-hidden className={cx('absolute size-5 rounded-full transition-transform duration-150 ease-civis', checked ? 'translate-x-6 bg-mint' : 'translate-x-1 bg-muted')} />
+        <span aria-hidden className={cx('absolute size-5 rounded-full transition-transform duration-150 ease-civis', checked ? 'translate-x-6 bg-midnight' : 'translate-x-1 bg-muted')} />
         <span className="sr-only">{checked ? 'On' : 'Off'}</span>
       </button>
     </div>
@@ -52,7 +52,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     }
   };
   return (
-    <div role="radiogroup" aria-label={label} className={cx('inline-flex rounded-[11px] border border-line bg-surface-2 p-1', className)}>
+    <div role="radiogroup" aria-label={label} className={cx('inline-flex rounded-full bg-ink/[0.06] p-1', className)}>
       {options.map((o, i) => {
         const selected = o.value === value;
         return (
@@ -68,7 +68,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             title={o.hint}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKey(e, i)}
-            className={cx('min-h-10 flex-1 rounded-[8px] px-3 text-[13px] font-medium transition-colors', selected ? 'bg-surface-3 text-ink shadow-[0_0_0_1px_var(--color-line-strong)]' : 'text-muted hover:text-ink')}
+            className={cx('min-h-10 flex-1 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors', selected ? 'bg-ink/[0.13] text-ink' : 'text-muted hover:text-ink')}
           >
             {o.label}
           </button>
@@ -92,7 +92,7 @@ export function Meter({ label, value, color = 'var(--color-mint)', target, compa
       aria-valuemax={100}
       aria-valuenow={Math.round(value * 10) / 10}
       aria-valuetext={valueText ?? `${value.toFixed(1)} of 100${target !== undefined ? `, target ${target}` : ''}`}
-      className={cx('relative w-full overflow-hidden rounded-full bg-white/[0.07]', compact ? 'h-1' : 'h-1.5')}
+      className={cx('relative w-full overflow-hidden rounded-full bg-ink/[0.1]', compact ? 'h-0.5' : 'h-1')}
     >
       <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-civis" style={{ width: `${clamped}%`, background: color }} />
       {target !== undefined ? <div aria-hidden className="absolute -inset-y-px w-0.5 rounded-full bg-ink/80" style={{ left: `calc(${Math.min(100, Math.max(0, target))}% - 1px)` }} /> : null}

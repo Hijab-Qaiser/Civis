@@ -26,22 +26,28 @@ export function priceLabel(d: InfrastructureDefinition): string {
   }
 }
 
+/** The same price in the space of a list row. */
+export function shortPrice(d: InfrastructureDefinition): string {
+  const unit = d.cost.unit === 'perMetre' ? '/m' : d.cost.unit === 'perSquareMetre' ? '/m²' : '';
+  return `${formatNumber(d.cost.construction)} PC${unit}`;
+}
+
 /** Plain instruction for where an item goes. */
 export function placementHint(mode: string): string {
   switch (mode) {
     case 'site':
-      return 'Place it inside a build site (dashed lavender area).';
+      return 'Point at a build site, or choose one above.';
     case 'roadside':
-      return 'Point at the side of a road. It snaps beside the road and turns to face it.';
+      return 'Point at the side of a road.';
     case 'road-retrofit':
-      return 'Choose a mapped road. The whole road segment is upgraded and charged by its length.';
+      return 'Point at a road. You pay by its length.';
     case 'building-retrofit':
-      return 'Choose a mapped roof. The cost depends on the roof area.';
+      return 'Point at a roof. You pay by its area.';
     case 'facility-retrofit':
-      return 'Choose a mapped bus stop or station marker.';
+      return 'Point at a bus stop or station.';
     case 'proposed-road':
-      return 'Choose one of the proposed links (dashed blue lines).';
+      return 'Point at a dashed blue link.';
     default:
-      return 'Choose where to build.';
+      return 'Point at the map.';
   }
 }

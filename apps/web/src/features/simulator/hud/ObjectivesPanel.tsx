@@ -15,7 +15,7 @@ function ConditionLine({ c }: { c: ConditionProgress }) {
         </span>
       </div>
       <div className="mt-1">
-        <Meter label={c.label} value={c.progress * 100} color={c.met ? 'var(--color-mint)' : c.failed ? 'var(--color-pink)' : 'var(--color-blue)'} compact valueText={`${formatConditionValue(c.current, c.unit)} of ${formatConditionValue(c.target, c.unit)}${c.met ? ', met' : c.failed ? ', can no longer be met' : ''}`} />
+        <Meter label={c.label} value={c.progress * 100} color={c.met ? 'var(--color-mint)' : c.failed ? 'var(--color-pink)' : 'var(--color-ink)'} compact valueText={`${formatConditionValue(c.current, c.unit)} of ${formatConditionValue(c.target, c.unit)}${c.met ? ', met' : c.failed ? ', can no longer be met' : ''}`} />
       </div>
     </li>
   );
@@ -25,23 +25,43 @@ export function Objective({ o }: { o: ObjectiveProgress }) {
   const Icon = o.met ? CheckCircle2 : o.failed ? XCircle : Circle;
   const conditions = o.condition.children.length > 0 ? o.condition.children : [o.condition];
   return (
-    <li className="rounded-xl border border-line bg-surface-2 p-3">
-      <div className="flex items-start gap-2">
-        <Icon aria-hidden className={cx('mt-0.5 size-4 shrink-0', o.met ? 'text-mint' : o.failed ? 'text-pink' : 'text-faint')} />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">
-            {o.title} <span className="text-[11px] font-normal text-faint">{o.required ? 'Required' : 'Bonus'}</span>
-            <span className="sr-only">{o.met ? ', met' : o.failed ? ', failed' : ', in progress'}</span>
-          </p>
-          <p className="mt-0.5 text-[12px] leading-snug text-muted">{o.description}</p>
-          <ul>
-            {conditions.map((c, i) => (
-              <ConditionLine key={i} c={c} />
-            ))}
-          </ul>
-        </div>
-      </div>
+    <li title={o.description}>
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <Icon aria-hidden className={cx('size-4 shrink-0', o.met ? 'text-mint' : o.failed ? 'text-pink' : 'text-faint')} />
+        {o.title}
+        <span className="sr-only">
+          {o.required ? ', required' : ', bonus'}
+          {o.met ? ', met' : o.failed ? ', failed' : ', in progress'}. {o.description}
+        </span>
+      </p>
+      <ul className="pl-6">
+        {conditions.map((c, i) => (
+          <ConditionLine key={i} c={c} />
+        ))}
+      </ul>
     </li>
+  );
+}
+
+/** Required goals first, then bonus ones. */
+export function ObjectiveGroups({ objectives }: { objectives: readonly ObjectiveProgress[] }) {
+  return (
+    <>
+      {(['Required', 'Bonus'] as const).map((group) => {
+        const list = objectives.filter((o) => o.required === (group === 'Required'));
+        if (list.length === 0) return null;
+        return (
+          <div key={group} className="mt-5 first:mt-0">
+            <h3 className="text-[12px] text-faint">{group}</h3>
+            <ul aria-label={`${group} goals`} className="mt-2.5 space-y-4">
+              {list.map((o) => (
+                <Objective key={o.id} o={o} />
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </>
   );
 }
 
@@ -52,28 +72,24 @@ export function ObjectivesPanel({ state, className }: { state: GameState; classN
     return r.ok ? r.value : [];
   });
   const scenario = state.scenarioId ? engine.getAvailableScenarios().find((s) => s.id === state.scenarioId) : null;
+  const left = state.maxTurns !== null ? state.maxTurns - state.turn : null;
   return (
     <section aria-label="Objectives" className={className}>
-      <h2 className="text-sm font-semibold">Objectives</h2>
+      <h2 className="text-lg">Goals</h2>
       {state.mode === 'sandbox' ? (
-        <p className="mt-2 text-sm text-muted">The sandbox has no objectives or turn limit. Build freely and watch the simulated metrics.</p>
+        <p className="mt-1 text-sm text-muted">No goals here. Build freely.</p>
       ) : (
         <>
-          <p className="num mt-0.5 text-[12px] text-muted">
-            Turn {state.turn}
-            {state.maxTurns !== null ? ` of ${state.maxTurns}` : ''}. Meet every required objective before the last turn.
-          </p>
-          <ul tabIndex={0} aria-label="Objective list" className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
-            {objectives.map((o) => (
-              <Objective key={o.id} o={o} />
-            ))}
-          </ul>
+          {left !== null ? <p className="num mt-0.5 text-[13px] text-muted">{left === 1 ? 'Last turn' : `${left} turns left`}</p> : null}
+          <div tabIndex={0} role="group" aria-label="Goal list" className="mt-5 min-h-0 flex-1 overflow-y-auto pr-1">
+            <ObjectiveGroups objectives={objectives} />
+          </div>
         </>
       )}
       {scenario ? (
-        <details className="mt-3 text-[12px] text-muted">
-          <summary className="min-h-9 cursor-pointer py-2 text-ink">About this scenario’s assumptions</summary>
-          <ul className="list-disc space-y-1 pl-4">
+        <details className="disclosure mt-3 border-t border-line text-[13px] text-muted">
+          <summary className="hover:text-ink">Assumptions</summary>
+          <ul className="max-h-40 space-y-1.5 overflow-y-auto pb-2 text-faint">
             {scenario.assumptionNotes.map((n) => (
               <li key={n}>{n}</li>
             ))}

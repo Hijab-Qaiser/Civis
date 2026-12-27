@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
-import { ACESFilmicToneMapping, Group, MeshStandardMaterial, SRGBColorSpace } from 'three';
+import { ACESFilmicToneMapping, Group, MeshStandardMaterial, SRGBColorSpace, type PerspectiveCamera } from 'three';
 import type { BlueprintComponentRef } from '@civis/engine';
 import type { Footprint } from '../../scene/models/parts.ts';
 import { partsGeometry } from '../../scene/models/geometry.ts';
 import { useReducedMotion } from '../../hooks/use-reduced-motion.ts';
+import { StageLight } from './StageLight.tsx';
 import { stageGroups, type StageGroup } from './stage-groups.ts';
 import { useWorkshop } from '../../stores/workshop.ts';
-import { webglAvailable } from '../../scene/quality.ts';
+import { SCENE_BACKGROUND, webglAvailable } from '../../scene/quality.ts';
 
-function PartGroup({ group, label, exploded, reduced, labelLayer }: { group: StageGroup; label: string; exploded: boolean; reduced: boolean; labelLayer: RefObject<HTMLDivElement | null> }) {
+function PartGroup({ group, order, label, exploded, reduced, labelLayer }: { group: StageGroup; order: number; label: string; exploded: boolean; reduced: boolean; labelLayer: RefObject<HTMLDivElement | null> }) {
   const ref = useRef<Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   const focus = useWorkshop((s) => s.focus);
@@ -28,7 +29,7 @@ function PartGroup({ group, label, exploded, reduced, labelLayer }: { group: Sta
 
   const focused = focus === group.id;
   useEffect(() => {
-    material.emissive.set(focused ? '#c9b8f5' : '#000000');
+    material.emissive.set(focused ? '#cbbdec' : '#000000');
     material.emissiveIntensity = focused ? 0.35 : 0;
     invalidate();
   }, [focused, material, invalidate]);
@@ -39,7 +40,8 @@ function PartGroup({ group, label, exploded, reduced, labelLayer }: { group: Sta
     if (!g) return;
     const t = exploded ? 1 : 0;
     const target = [group.offset[0] * t, group.offset[1] * t + spawn.current, group.offset[2] * t] as const;
-    const k = reduced ? 1 : 1 - Math.exp(-dt * 9);
+    // Parts part ways in turn rather than all at once.
+    const k = reduced ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * Math.max(2.6, 6.5 - order * 0.7));
     let moving = false;
     (['x', 'y', 'z'] as const).forEach((axis, i) => {
       const next = g.position[axis] + ((target[i] as number) - g.position[axis]) * k;
@@ -54,6 +56,8 @@ function PartGroup({ group, label, exploded, reduced, labelLayer }: { group: Sta
   });
 
   if (!geometry) return null;
+  // Taken apart, neighbouring labels step up in turn and the base's sits at its front edge, so they stay readable.
+  const labelAt: [number, number, number] = exploded && group.id === 'base' ? [0, 0, group.centre[1] + 9] : [group.centre[0], group.top + 1.2 + (exploded ? (order % 3) * 1.6 : 0), group.centre[1]];
   return (
     <group ref={ref}>
       <mesh
@@ -74,14 +78,45 @@ function PartGroup({ group, label, exploded, reduced, labelLayer }: { group: Sta
         }}
       />
       {exploded || focused ? (
-        <Html portal={labelLayer as RefObject<HTMLElement>} position={[group.centre[0], group.top + 1.2, group.centre[1]]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-          <span aria-hidden className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] backdrop-blur ${focused ? 'border-lavender bg-lavender/25 text-ink' : 'border-line bg-midnight/80 text-muted'}`}>
+        <Html portal={labelLayer as RefObject<HTMLElement>} position={labelAt} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+          <span aria-hidden className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] ${focused ? 'bg-ink text-midnight' : 'bg-midnight/80 text-muted'}`}>
             {label}
           </span>
         </Html>
       ) : null}
     </group>
   );
+}
+
+/**
+ * Keeps the model centred in the space the floating library leaves free on wide screens, and steps
+ * back while it is taken apart so every piece stays in view.
+ */
+function Framing({ exploded, reduced }: { exploded: boolean; reduced: boolean }) {
+  const camera = useThree((s) => s.camera) as PerspectiveCamera;
+  const width = useThree((s) => s.size.width);
+  const height = useThree((s) => s.size.height);
+  const invalidate = useThree((s) => s.invalidate);
+  const step = useRef(0);
+  const place = useCallback(
+    (t: number) => {
+      const wide = width >= 1024;
+      camera.setViewOffset(width, height, wide ? -170 : 0, (wide ? 30 : 0) - t * height * (wide ? 0.09 : 0.12), width, height);
+      camera.zoom = 1 - t * (wide ? 0.26 : 0.16);
+      camera.updateProjectionMatrix();
+      invalidate();
+    },
+    [camera, width, height, invalidate],
+  );
+  useEffect(() => place(step.current), [place, exploded]);
+  useFrame((_, dt) => {
+    const target = exploded ? 1 : 0;
+    if (step.current === target) return;
+    const next = step.current + (target - step.current) * (reduced ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 5));
+    step.current = Math.abs(next - target) < 0.002 ? target : next;
+    place(step.current);
+  });
+  return null;
 }
 
 export function WorkshopStage({ baseId, footprint, components, labels, className }: { baseId: string; footprint: Footprint; components: readonly BlueprintComponentRef[]; labels: ReadonlyMap<string, string>; className?: string }) {
@@ -95,7 +130,7 @@ export function WorkshopStage({ baseId, footprint, components, labels, className
   // canvas could then be removed from the wrong parent on unmount (a React removeChild error).
   const labelLayer = useRef<HTMLDivElement>(null);
   if (!supported) {
-    return <div className={`grid place-items-center text-sm text-muted ${className ?? ''}`}>3D preview unavailable on this device. The parts list and stats still work.</div>;
+    return <div className={`grid place-items-center text-sm text-muted ${className ?? ''}`}>3D preview unavailable here. Everything else works.</div>;
   }
   const summary = components.map((c) => labels.get(c.componentId) ?? c.componentId).join(', ');
   return (
@@ -104,26 +139,21 @@ export function WorkshopStage({ baseId, footprint, components, labels, className
         frameloop="demand"
         shadows
         dpr={[1, 2]}
-        camera={{ fov: 32, position: [size * 1.7, size * 1.25, size * 1.9], near: 0.5, far: 2000 }}
+        camera={{ fov: 30, position: [size * 1.35, size * 1.15, size * 2], near: 0.5, far: 2000 }}
         onCreated={({ gl }) => {
           gl.toneMapping = ACESFilmicToneMapping;
           gl.outputColorSpace = SRGBColorSpace;
         }}
         onPointerMissed={() => useWorkshop.getState().setFocus(null)}
       >
-        <color attach="background" args={['#14171f']} />
-        <hemisphereLight args={['#e4ecf7', '#5d5a55', 1.2]} />
-        <directionalLight position={[size, size * 2, size * 0.8]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-size} shadow-camera-right={size} shadow-camera-top={size} shadow-camera-bottom={-size} />
-        {/* Ground, translucent so underground tanks stay visible. */}
-        <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, 0]} receiveShadow>
-          <circleGeometry args={[size * 1.3, 48]} />
-          <meshStandardMaterial color="#2a2f3b" transparent opacity={0.82} depthWrite={false} />
-        </mesh>
-        <gridHelper args={[size * 2.4, 24, '#3a4152', '#262b37']} position={[0, 0.01, 0]} />
-        {groups.map((g) => (
-          <PartGroup key={g.id} group={g} label={labels.get(g.id) ?? g.id} exploded={exploded} reduced={reduced} labelLayer={labelLayer} />
+        <color attach="background" args={[SCENE_BACKGROUND]} />
+        <fog attach="fog" args={[SCENE_BACKGROUND, size * 3.4, size * 7]} />
+        <Framing exploded={exploded} reduced={reduced} />
+        <StageLight size={size} />
+        {groups.map((g, i) => (
+          <PartGroup key={g.id} group={g} order={i} label={labels.get(g.id) ?? g.id} exploded={exploded} reduced={reduced} labelLayer={labelLayer} />
         ))}
-        <OrbitControls makeDefault enableDamping target={[0, 3, 0]} minDistance={size * 0.8} maxDistance={size * 5} maxPolarAngle={Math.PI * 0.49} />
+        <OrbitControls makeDefault enableDamping target={[0, 3, 0]} enablePan={false} minDistance={size * 0.8} maxDistance={size * 4.5} maxPolarAngle={Math.PI * 0.49} />
       </Canvas>
       <div ref={labelLayer} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" />
     </div>

@@ -63,28 +63,27 @@ export function FeatureList({ region, index, className }: { region: RegionFile; 
 
   return (
     <section aria-label="Map features" className={className}>
-      <h2 className="text-sm font-semibold">Map features</h2>
-      <p className="mt-0.5 text-[12px] text-muted">Everything here is mapped in OpenStreetMap. Choose one to inspect it and move the camera.</p>
-      <label className="mt-3 flex h-11 items-center gap-2 rounded-[10px] border border-line bg-surface-2 px-3 focus-within:border-line-strong">
+      <h2 className="text-lg">Places</h2>
+      <label className="mt-3 flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink/[0.07] px-4 focus-within:ring-1 focus-within:ring-ink/40">
         <Search aria-hidden className="size-4 text-muted" />
         <span className="sr-only">Search map features</span>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search streets, landmarks, places" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint" />
       </label>
-      <div className="mt-2 min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto px-2 -mx-2">
         {visible.length === 0 ? <p className="py-6 text-center text-sm text-faint">No mapped feature matches “{query}”.</p> : null}
         {visible.map((g) => (
           <div key={g.group} className="mt-3">
-            <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-faint">
-              <g.icon aria-hidden className="size-3.5" /> {g.group} <span className="num">({g.entries.length})</span>
+            <h3 className="flex items-center gap-1.5 text-[12px] font-normal text-faint">
+              {g.group} <span className="num">{g.entries.length}</span>
             </h3>
-            <ul className="mt-1">
+            <ul className="-mx-2 mt-1">
               {g.entries.map((e) => (
                 <li key={e.id}>
                   <button
                     type="button"
                     onClick={() => choose(e)}
                     aria-current={selected?.id === e.id ? 'true' : undefined}
-                    className="flex min-h-11 w-full flex-col items-start justify-center rounded-lg px-2 py-1.5 text-left hover:bg-white/5 aria-[current=true]:bg-lavender/10"
+                    className="flex min-h-11 w-full flex-col items-start justify-center rounded-xl px-2 py-1.5 text-left hover:bg-ink/[0.07] aria-[current=true]:bg-ink/[0.1]"
                   >
                     <span className="truncate text-sm">{e.label}</span>
                     <span className="num truncate text-[12px] text-muted">{e.detail}</span>

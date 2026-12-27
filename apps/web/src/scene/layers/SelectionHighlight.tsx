@@ -22,7 +22,7 @@ export function SelectionHighlight({ index }: { index: FeatureIndex }) {
 }
 
 /** Highlight over a mapped building or road (lavender for selection; other colours for build targets). */
-export function Highlight({ id, index, strong, color = '#c9b8f5' }: { id: string; index: FeatureIndex; strong: boolean; color?: string }) {
+export function Highlight({ id, index, strong, color = '#cbbdec' }: { id: string; index: FeatureIndex; strong: boolean; color?: string }) {
   const geometry = useMemo(() => {
     const f = index.get(id);
     if (!f) return null;

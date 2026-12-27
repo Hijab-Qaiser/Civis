@@ -8,6 +8,9 @@ import { buildInfrastructureMesh } from '../geometry/infrastructure.ts';
 import { useMapUi } from '../../stores/map-ui.ts';
 import { useBuild } from '../../stores/build.ts';
 
+/** Scene name of everything the player built, so the report can hide it for the "before" picture. */
+export const PLAYER_INFRASTRUCTURE = 'player-infrastructure';
+
 /**
  * Everything the player has built, drawn from the engine's state and change set as one merged
  * mesh. Rebuilt only when the game state changes (build, move, upgrade, undo, load).
@@ -69,11 +72,11 @@ export function InfrastructureLayer({ region, shadows }: { region: RegionFile; s
   const moving = useBuild((s) => (s.tool?.kind === 'move' ? s.tool.infrastructureId : null));
 
   const rise = risingMeshes.map((r) => <Rising key={r.id} geometry={r.geometry} material={material} shadows={shadows} onDone={() => setRising((list) => list.filter((x) => x !== r.id))} />);
-  if (!mesh?.geometry) return <group name="player-infrastructure">{rise}</group>;
+  if (!mesh?.geometry) return <group name={PLAYER_INFRASTRUCTURE}>{rise}</group>;
   const idAt = (e: ThreeEvent<PointerEvent | MouseEvent>) => (e.faceIndex == null ? null : mesh.ranges.featureAt(e.faceIndex));
 
   return (
-    <group name="player-infrastructure">
+    <group name={PLAYER_INFRASTRUCTURE}>
       <mesh
         geometry={mesh.geometry}
         material={material}
@@ -147,8 +150,8 @@ function ItemHighlight({ source, range, strong, ghost = false }: { source: Buffe
   return (
     <mesh geometry={geometry} raycast={() => {}} renderOrder={6}>
       <meshStandardMaterial
-        color={ghost ? '#101219' : '#c9b8f5'}
-        emissive={ghost ? '#000000' : '#c9b8f5'}
+        color={ghost ? '#131110' : '#cbbdec'}
+        emissive={ghost ? '#000000' : '#cbbdec'}
         emissiveIntensity={strong ? 0.5 : 0.25}
         transparent
         opacity={ghost ? 0.55 : strong ? 0.55 : 0.3}

@@ -1,30 +1,30 @@
 @import 'tailwindcss';
 
-/* Civis design tokens. Accents carry meaning:
-   mint = environment, blue = mobility and water, lavender = construction and the workshop,
-   pink = warnings and emerging challenges. */
+/* Civis design tokens. Obsidian surfaces, ivory type, and four pastels that carry meaning:
+   mint = environment and gains, blue = mobility and water, lavender = construction and the
+   Workshop, pink = warnings and losses. Every text colour holds 4.5:1 on every surface. */
 @theme {
-  --color-midnight: #101219;
-  --color-surface-1: #161923;
-  --color-surface-2: #1c202c;
-  --color-surface-3: #242938;
-  --color-line: #2c3242;
-  --color-line-strong: #3a4155;
+  --color-midnight: #131110;
+  --color-surface-1: #1b1917;
+  --color-surface-2: #23201d;
+  --color-surface-3: #2d2926;
+  --color-line: #2f2b27;
+  --color-line-strong: #4a443d;
 
-  --color-mint: #b3e7d2;
-  --color-lavender: #c9b8f5;
-  --color-pink: #f4bbd0;
-  --color-blue: #a9cef5;
+  --color-mint: #b5dfca;
+  --color-lavender: #cbbdec;
+  --color-pink: #f0bcc8;
+  --color-blue: #aecbe8;
 
-  --color-ink: #f0f2f5;
-  --color-muted: #a3aabc;
-  --color-faint: #8b92a6;
+  --color-ink: #f3ede3;
+  --color-muted: #bab1a5;
+  --color-faint: #a0978b;
 
-  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-panel: 14px;
-  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --radius-panel: 18px;
+  --shadow-panel: 0 24px 60px -24px rgb(0 0 0 / 0.75);
 
   --ease-civis: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -55,18 +55,20 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   /* Visible keyboard focus everywhere; mouse clicks do not show the ring. */
   :focus-visible {
-    outline: 2px solid var(--color-blue);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
     border-radius: 6px;
   }
 
   ::selection {
-    background: rgb(201 184 245 / 0.35);
+    background: rgb(203 189 236 / 0.35);
   }
 
   a {
@@ -74,23 +76,33 @@
   }
 }
 
+/* A floating surface. Blurring what is behind makes phones re-filter the 3D view every frame, so
+   touch devices get an opaque one. */
+@utility panel {
+  background: color-mix(in srgb, var(--color-surface-1) 93%, transparent);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 0 0 1px rgb(243 237 227 / 0.06), var(--shadow-panel);
+  backdrop-filter: blur(18px);
+
+  @media (pointer: coarse) {
+    background: var(--color-surface-1);
+    backdrop-filter: none;
+  }
+}
+
 @layer utilities {
   /* Simulation numbers: fixed-width digits so values do not jitter while they change. */
   .num {
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum' 1, 'cv11' 1;
+    font-feature-settings: 'tnum' 1;
   }
 
-  .panel {
-    background: color-mix(in srgb, var(--color-surface-1) 92%, transparent);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-panel);
-    backdrop-filter: blur(14px);
-  }
-
-  .hairline {
-    border-color: var(--color-line);
+  /* The two-tone statement used for page titles: a quiet first line, a bright second one. */
+  .statement {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
   }
 
   .sr-only-focusable:not(:focus):not(:focus-within) {
@@ -148,35 +160,10 @@ html[data-reduced-motion='on'] .metric-pop { animation: none !important; }
 }
 .toast-in { animation: toast-in 0.2s ease-out both; }
 
-/* Blurring what is behind a panel makes phones re-filter the 3D view every frame. The panels are
-   almost opaque already, so touch devices do without. */
-@media (pointer: coarse) {
-  .panel { background: var(--color-surface-1); backdrop-filter: none; }
-  .tilt-shift { backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
-
 /* Onboarding: the control the tour is pointing at. */
 .tour-ring {
-  box-shadow: 0 0 0 2px var(--color-mint), 0 0 0 6px rgb(179 231 210 / 0.18), 0 0 28px rgb(179 231 210 / 0.25);
+  box-shadow: 0 0 0 2px var(--color-mint), 0 0 0 6px rgb(181 223 202 / 0.18);
   transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
-}
-
-/* Report: the score ring draws in once. */
-@keyframes score-ring {
-  from { stroke-dasharray: 0 999; }
-}
-.score-ring { animation: score-ring 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-html[data-reduced-motion='on'] .score-ring { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-reduced-motion='off']) .score-ring { animation: none; }
-}
-
-/* Landing hero: tilt-shift edges (blur fades in towards the top and bottom). */
-.tilt-shift {
-  backdrop-filter: blur(3px) saturate(1.05);
-  -webkit-backdrop-filter: blur(3px) saturate(1.05);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 28%, transparent 68%, #000 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 28%, transparent 68%, #000 100%);
 }
 
 /* Landing: content rises in once on load. */
@@ -189,4 +176,58 @@ html[data-reduced-motion='on'] .score-ring { animation: none; }
 html[data-reduced-motion='on'] :is(.rise-in, .rise-in-2, .rise-in-3) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-reduced-motion='off']) :is(.rise-in, .rise-in-2, .rise-in-3) { animation: none; }
+}
+
+/* Panels and sheets glide in from the side they belong to. */
+@keyframes panel-in {
+  from { opacity: 0; transform: translate3d(var(--from-x, 0), var(--from-y, 12px), 0); }
+}
+.panel-in { animation: panel-in 0.42s var(--ease-civis) both; }
+@media (min-width: 768px) {
+  .panel-in-left { --from-x: -14px; --from-y: 0; }
+  .panel-in-right { --from-x: 14px; --from-y: 0; }
+}
+@media (max-width: 767px) {
+  .panel-in-sheet { --from-y: 40%; }
+}
+
+/* Expandable details: one quiet row with a plus that turns into a minus. */
+.disclosure > summary {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary::after {
+  content: '';
+  width: 11px;
+  height: 11px;
+  flex: none;
+  background: linear-gradient(currentColor, currentColor) center / 11px 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 11px no-repeat;
+  transition: transform 0.3s var(--ease-civis);
+}
+.disclosure[open] > summary::after { background: linear-gradient(currentColor, currentColor) center / 11px 1.5px no-repeat; transform: rotate(180deg); }
+.disclosure::details-content { block-size: 0; overflow: clip; transition: block-size 0.35s var(--ease-civis), content-visibility 0.35s allow-discrete; }
+.disclosure[open]::details-content { block-size: auto; }
+:root { interpolate-size: allow-keywords; }
+
+/* Landing: a chapter's text settles as it reaches the middle of the screen. Browsers without
+   scroll timelines simply show it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-reduced-motion='on']) .scroll-settle {
+      animation: scroll-settle linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+@keyframes scroll-settle {
+  0% { opacity: 0; transform: translateY(56px); }
+  24%, 62% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-40px); }
 }

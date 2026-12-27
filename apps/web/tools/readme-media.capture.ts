@@ -44,7 +44,7 @@ class Recorder {
       const el = document.createElement('div');
       el.id = 'media-pointer';
       el.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;pointer-events:none;width:24px;height:24px';
-      el.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 2l15 11.5-6.8.9L8.6 21z" fill="#fff" stroke="#14171f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 2l15 11.5-6.8.9L8.6 21z" fill="#f3ede3" stroke="#131110" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       document.body.appendChild(el);
     });
     await this.pointTo(this.at.x, this.at.y);
@@ -150,16 +150,17 @@ test('workshop: assemble and explode a bus station', async ({ page }) => {
   await page.clock.install();
   await startScenario(page, /^Start Gridlock/);
   await page.getByRole('link', { name: /Workshop/ }).first().click();
-  await page.getByRole('listitem').filter({ hasText: 'Bus station base' }).getByRole('button', { name: 'Design from this base' }).click();
+  await page.getByRole('button', { name: 'Design a bus station' }).click();
   await page.waitForTimeout(1500);
   const parts = page.getByRole('region', { name: 'Components' });
   const rec = new Recorder(page, 'workshop');
   await rec.start();
   await rec.hold(0.4);
-  for (const name of ['Add Low-carbon brick', 'Add Cool reflective roof', 'Add Solar panels', 'Add Accessibility ramp', 'Add Shade trees']) {
-    await rec.click(parts.getByRole('button', { name }), 0.6);
+  for (const [tab, name] of [['Material', 'Low-carbon brick'], ['Roof', 'Cool reflective roof'], ['Energy', 'Solar panels'], ['Access', 'Accessibility ramp'], ['Extras', 'Shade trees']] as const) {
+    if (tab !== 'Material') await rec.click(parts.getByRole('tab', { name: new RegExp(`^${tab}`) }), 0.2);
+    await rec.click(parts.getByRole('button', { name: `Add ${name}` }), 0.5);
   }
-  await expect(page.getByText('Complete: this design can be built.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Design statistics' }).getByText('Ready to build')).toBeVisible();
   await rec.click(page.getByRole('button', { name: 'Exploded view' }), 1.8);
   await page.screenshot({ path: join(STILLS, 'workshop.png') });
   await rec.click(page.getByRole('button', { name: 'Assemble' }), 1.4);
@@ -176,12 +177,53 @@ test('overlays: flood, build areas and transport in Lakshmi Chowk', async ({ pag
   for (const name of ['Flood', 'Coverage', 'Build areas', 'Transport']) await rec.click(bar.getByRole('radio', { name }), 1.7);
 });
 
-test('still: impact dashboard of a won game', async ({ page }) => {
+const still = (page: Page, name: string) => page.screenshot({ path: join(STILLS, `${name}.png`) });
+
+test('stills: landing and challenges', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('[data-stage="gulberg-liberty"]')).toBeAttached();
+  await page.waitForTimeout(2500);
+  await still(page, 'landing');
+  await page.goto('./#/scenarios');
+  await page.waitForTimeout(1500);
+  await still(page, 'scenarios');
+});
+
+test('stills: the city near the end of each challenge', async ({ page }) => {
+  for (const [scenario, name] of [['clean-air', 'gulberg-clean-air'], ['floodproof', 'lakshmi-floodproof'], ['gridlock', 'kalma-gridlock']] as const) {
+    await importWin(page, scenario);
+    await page.waitForTimeout(7000); // messages leave
+    await still(page, name);
+    if (scenario !== 'floodproof') continue;
+    await page.getByRole('radiogroup', { name: 'Analysis overlay' }).getByRole('radio', { name: 'Flood' }).click();
+    await page.waitForTimeout(800);
+    await still(page, 'flood-overlay');
+  }
+});
+
+test('stills: report and impact of a won game', async ({ page }) => {
   await importWin(page, 'clean-air');
   await page.getByRole('button', { name: 'End turn' }).first().click();
   await page.getByRole('dialog', { name: 'Challenge complete' }).getByRole('link', { name: 'View the report' }).click();
-  await page.getByRole('link', { name: 'Impact' }).click();
-  await expect(page.getByRole('heading', { name: 'Impact dashboard' })).toBeVisible();
   await page.waitForTimeout(8000); // messages leave
-  await page.screenshot({ path: join(STILLS, 'impact.png') });
+  await still(page, 'report');
+  await page.getByRole('link', { name: 'Impact' }).click();
+  await expect(page.getByRole('heading', { name: 'Impact', exact: true })).toBeVisible();
+  await page.getByRole('region', { name: 'Scores' }).evaluate((e) => e.scrollIntoView());
+  await page.waitForTimeout(600);
+  await still(page, 'impact');
+});
+
+test.describe('phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  test('stills: phone', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.locator('[data-stage="gulberg-liberty"]')).toBeAttached();
+    await page.waitForTimeout(2500);
+    await still(page, 'phone-landing');
+    await startScenario(page, /^Start Floodproof/);
+    await page.getByRole('radiogroup', { name: 'Analysis overlay' }).getByRole('radio', { name: 'Flood' }).click();
+    await page.waitForTimeout(1500);
+    await still(page, 'phone-city');
+  });
 });

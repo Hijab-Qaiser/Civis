@@ -37,7 +37,7 @@ function Row({ label, value, note, estimated }: { label: string; value: string; 
       <dt className="text-[12px] text-faint">{label}</dt>
       <dd className="num mt-0.5 flex items-baseline gap-2 text-sm text-ink">
         {value}
-        {estimated ? <span className="rounded border border-dashed border-muted/60 px-1.5 text-[11px] text-muted">estimated</span> : null}
+        {estimated ? <span className="text-[12px] text-muted">estimated</span> : null}
       </dd>
       {note ? <p className="mt-0.5 text-[12px] leading-snug text-muted">{note}</p> : null}
     </div>
@@ -78,7 +78,7 @@ function details(f: AnyFeature) {
       return (
         <>
           <Row label="Category" value={humanize(f.category)} />
-          <Row label="Area" value={`${formatNumber(Math.round(f.areaM2))} m²`} note="Tree positions drawn here are decorative." />
+          <Row label="Area" value={`${formatNumber(Math.round(f.areaM2))} m²`} note="Trees are decorative." />
         </>
       );
     case 'landuse':
@@ -103,8 +103,8 @@ export function FeatureInspector({ index, className }: { index: FeatureIndex; cl
     <section aria-label="Selected map feature" className={className}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-mint">Mapped · OpenStreetMap</p>
-          <h2 className="mt-1 truncate text-lg font-semibold" title={featureLabel(f)}>
+          <p className="text-[12px] text-faint">From OpenStreetMap</p>
+          <h2 className="mt-1 truncate text-xl" title={featureLabel(f)}>
             {featureLabel(f)}
           </h2>
         </div>
@@ -114,7 +114,7 @@ export function FeatureInspector({ index, className }: { index: FeatureIndex; cl
         </div>
       </div>
       <dl className="mt-1 divide-y divide-line">{details(f)}</dl>
-      <a href={osmUrl(f)} target="_blank" rel="noreferrer noopener" className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-[13px] text-blue hover:underline">
+      <a href={osmUrl(f)} target="_blank" rel="noreferrer noopener" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-muted hover:text-ink">
         View on OpenStreetMap <ExternalLink aria-hidden className="size-3.5" />
       </a>
     </section>

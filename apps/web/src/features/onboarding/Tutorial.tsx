@@ -20,42 +20,42 @@ export const TUTORIAL_STEPS: readonly Step[] = [
     target: 'camera',
     icon: Compass,
     title: 'Look around',
-    body: () => 'Drag to orbit, right-drag or two fingers to pan, scroll or pinch to zoom. With the map focused, the arrow keys move and Q/E turn. The compass points north; the eye switches to a street view.',
+    body: () => 'Drag to turn, scroll or pinch to zoom.',
   },
   {
     id: 'goals',
     target: 'goals',
     icon: Target,
     title: 'Know the goal',
-    body: (s) => (s.mode === 'sandbox' ? 'The sandbox has no objectives or turn limit: experiment freely. Goals shows that, and the scenarios each have their own targets.' : `Goals lists what this challenge asks for and how close you are. You have ${s.maxTurns ?? 'unlimited'} turns.`),
+    body: (s) => (s.mode === 'sandbox' ? 'No goals here. Build freely.' : `Meet these within ${s.maxTurns ?? 'unlimited'} turns.`),
   },
   {
     id: 'build',
     target: 'build',
     icon: Hammer,
     title: 'Build something',
-    body: () => 'Open Build, pick an item and see its cost and predicted effect. A green ghost means the engine accepts the spot; pink shows why it does not. Click (or tap, then "Build here") to build. Undo is always one click away.',
+    body: () => 'Pick an item. Green means it fits; pink says why not.',
   },
   {
     id: 'workshop',
     target: 'workshop',
     icon: Wrench,
     title: 'Design your own',
-    body: () => 'In the Infrastructure Workshop you assemble bus stations, community hubs, stormwater stations and pavilions from components, see their cost and scores, save them, and place them here.',
+    body: () => 'Assemble your own stations and pavilions in the Workshop.',
   },
   {
     id: 'turn',
     target: 'end-turn',
     icon: Hourglass,
     title: 'Advance time',
-    body: () => 'End turn moves a month on: income arrives, upkeep is paid and simulated events may happen. Your progress saves automatically after every change.',
+    body: () => 'A month passes: income arrives, upkeep is paid. Progress saves itself.',
   },
   {
     id: 'metrics',
     target: 'metrics',
     icon: LineChart,
     title: 'Read the impact',
-    body: () => 'These six scores are simulated, 0 to 100. Changes pop up after each action; tap a score to see what drives it. The analysis bar adds map overlays, and Impact shows trends over time.',
+    body: () => 'Six simulated scores, 0 to 100. Tap one to see why it changed.',
   },
 ];
 
@@ -127,25 +127,25 @@ export function Tutorial({ state }: { state: GameState }) {
             finish();
           }
         }}
-        className="panel fixed inset-x-2 bottom-[5rem] z-[46] p-4 shadow-panel md:inset-x-auto md:bottom-14 md:left-1/2 md:w-[26rem] md:-translate-x-1/2"
+        className="panel panel-in fixed inset-x-2 bottom-[5rem] z-[46] p-5 md:inset-x-auto md:bottom-14 md:left-1/2 md:w-[22rem] md:-translate-x-1/2"
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="num text-[11px] font-medium uppercase tracking-[0.12em] text-lavender">
+          <p className="num text-[12px] font-normal text-faint">
             Quick tour · {step + 1} of {TUTORIAL_STEPS.length}
           </p>
-          <button type="button" onClick={finish} className="min-h-9 rounded-lg px-2 text-[12px] text-muted hover:bg-white/5 hover:text-ink">
+          <button type="button" onClick={finish} className="min-h-9 rounded-lg px-2 text-[12px] text-muted hover:bg-ink/[0.07] hover:text-ink">
             Skip tour
           </button>
         </div>
-        <h2 id="tour-title" ref={heading} tabIndex={-1} className="mt-1 flex items-center gap-2 font-display text-lg font-semibold outline-none">
-          <current.icon aria-hidden className="size-5 text-mint" /> {current.title}
+        <h2 id="tour-title" ref={heading} tabIndex={-1} className="mt-1 flex items-center gap-2 font-display text-xl outline-none">
+          {current.title}
         </h2>
         <p id="tour-body" className="mt-1.5 text-sm leading-relaxed text-muted">
           {current.body(state)}
         </p>
         <div aria-hidden className="mt-3 flex gap-1">
           {TUTORIAL_STEPS.map((s, i) => (
-            <span key={s.id} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-mint' : 'bg-white/10'}`} />
+            <span key={s.id} className={`h-0.5 flex-1 rounded-full ${i <= step ? 'bg-ink' : 'bg-ink/10'}`} />
           ))}
         </div>
         <div className="mt-3 flex justify-between gap-2">

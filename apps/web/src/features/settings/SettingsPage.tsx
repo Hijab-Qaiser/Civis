@@ -70,18 +70,15 @@ export default function SettingsPage() {
 
   return (
     <main id="main" tabIndex={-1} className="min-h-full pb-12 outline-none">
-      <PageHeader title="Settings" />
-      <div className="mx-auto grid max-w-3xl gap-4 px-5 pt-6 md:px-8">
-        <section aria-labelledby="gfx" className="panel p-5">
-          <h2 id="gfx" className="text-lg font-semibold">
+      <PageHeader title="Settings" className="max-w-5xl" />
+      <div className="mx-auto mt-10 max-w-5xl px-5 md:mt-14 md:px-12">
+        <section aria-labelledby="gfx" className="border-t border-line py-7 md:grid md:grid-cols-[13rem_1fr] md:gap-x-10">
+          <h2 id="gfx" className="text-lg">
             Graphics
           </h2>
-          <div className="mt-3 space-y-3">
+          <div className="mt-4 space-y-3 md:mt-0">
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <div>
-                <p className="text-sm">Quality</p>
-                <p className="text-[13px] text-muted">Auto lowers resolution and effects when the frame rate drops.</p>
-              </div>
+              <p className="text-sm">Quality</p>
               <SegmentedControl<GraphicsQuality>
                 label="Graphics quality"
                 value={s.graphicsQuality}
@@ -94,36 +91,36 @@ export default function SettingsPage() {
                 ]}
               />
             </div>
-            <Toggle label="Ambient animation" description="Decorative vehicles and weather. These are visual simulation elements, not real traffic or weather." checked={s.ambientAnimation} onChange={(ambientAnimation) => s.update({ ambientAnimation })} />
-            <Toggle label="Performance overlay" description="Shows frame rate, draw calls and triangles, for measuring on your own device." checked={s.showPerformanceOverlay} onChange={(showPerformanceOverlay) => s.update({ showPerformanceOverlay })} />
+            <Toggle label="Ambient animation" description="Decorative only: not real traffic or weather." checked={s.ambientAnimation} onChange={(ambientAnimation) => s.update({ ambientAnimation })} />
+            <Toggle label="Performance overlay" checked={s.showPerformanceOverlay} onChange={(showPerformanceOverlay) => s.update({ showPerformanceOverlay })} />
           </div>
         </section>
 
-        <section aria-labelledby="map" className="panel p-5">
-          <h2 id="map" className="text-lg font-semibold">
-            Map honesty
+        <section aria-labelledby="map" className="border-t border-line py-7 md:grid md:grid-cols-[13rem_1fr] md:gap-x-10">
+          <h2 id="map" className="text-lg">
+            Map
           </h2>
-          <div className="mt-3 space-y-3">
+          <div className="mt-4 space-y-3 md:mt-0">
             <Toggle
               label="Mark estimated building heights"
-              description="Buildings without a mapped height are drawn lighter with a dashed roof edge. Their height is estimated from the building type."
+              description="Dashes the roof edge of buildings with no mapped height."
               checked={s.distinguishEstimatedHeights}
               onChange={(distinguishEstimatedHeights) => s.update({ distinguishEstimatedHeights })}
             />
             <Toggle
               label="Illustrative massing"
-              description="Adds grey, translucent, unnamed blocks where OpenStreetMap has no buildings, to suggest density. They are illustrative only, not mapped, and cannot be selected."
+              description="Grey blocks where OpenStreetMap has no buildings. Illustrative, not mapped."
               checked={s.illustrativeMassing}
               onChange={(illustrativeMassing) => s.update({ illustrativeMassing })}
             />
           </div>
         </section>
 
-        <section aria-labelledby="motion" className="panel p-5">
-          <h2 id="motion" className="text-lg font-semibold">
-            Motion and camera
+        <section aria-labelledby="motion" className="border-t border-line py-7 md:grid md:grid-cols-[13rem_1fr] md:gap-x-10">
+          <h2 id="motion" className="text-lg">
+            Motion
           </h2>
-          <div className="mt-3 space-y-4">
+          <div className="mt-4 space-y-4 md:mt-0">
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
               <p className="text-sm">Reduce motion</p>
               <SegmentedControl<MotionPreference>
@@ -131,34 +128,35 @@ export default function SettingsPage() {
                 value={s.reducedMotion}
                 onChange={(reducedMotion) => s.update({ reducedMotion })}
                 options={[
-                  { value: 'system', label: 'Follow system' },
+                  { value: 'system', label: 'System' },
                   { value: 'on', label: 'Reduce' },
-                  { value: 'off', label: 'Full motion' },
+                  { value: 'off', label: 'Full' },
                 ]}
               />
             </div>
-            <SpeedSlider label="Camera rotate speed" value={s.cameraRotateSpeed} onChange={(cameraRotateSpeed) => s.update({ cameraRotateSpeed })} />
-            <SpeedSlider label="Camera zoom speed" value={s.cameraZoomSpeed} onChange={(cameraZoomSpeed) => s.update({ cameraZoomSpeed })} />
+            <SpeedSlider label="Rotate speed" value={s.cameraRotateSpeed} onChange={(cameraRotateSpeed) => s.update({ cameraRotateSpeed })} />
+            <SpeedSlider label="Zoom speed" value={s.cameraZoomSpeed} onChange={(cameraZoomSpeed) => s.update({ cameraZoomSpeed })} />
           </div>
         </section>
 
-        <section aria-labelledby="saves" className="panel p-5">
-          <h2 id="saves" className="text-lg font-semibold">
+        <section aria-labelledby="saves" className="border-t border-line py-7 md:grid md:grid-cols-[13rem_1fr] md:gap-x-10">
+          <h2 id="saves" className="text-lg">
             Saved games
           </h2>
+          <div className="mt-2 md:mt-0">
           <p className="mt-1 text-[13px] text-muted">
-            {persistent ? 'Saves are stored only in this browser. Nothing is sent anywhere, and no personal information is saved.' : 'This browser is blocking local storage, so saves last only until you close the tab.'}
+            {persistent ? 'Stored only in this browser.' : 'This browser blocks storage, so saves last only until you close the tab.'}
           </p>
           {saves.length === 0 ? (
             <p className="mt-3 text-sm text-faint">No saved games yet.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-line">
+            <ul className="mt-3">
               {saves.map((sv) => (
                 <li key={sv.slot} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm">{sv.label || sv.slot}</p>
                     <p className="num text-[12px] text-muted">
-                      {sv.settings.mode === 'sandbox' ? 'Sandbox' : (scenarioNames.get(sv.settings.scenarioId ?? '') ?? sv.settings.scenarioId)} · {sv.settings.difficulty} · turn {sv.summary.turn} · {formatPC(sv.summary.balance, { unlimited: sv.settings.unlimitedBudget })} · {new Date(sv.savedAt).toLocaleString()}
+                      {sv.settings.mode === 'sandbox' ? 'Sandbox' : (scenarioNames.get(sv.settings.scenarioId ?? '') ?? sv.settings.scenarioId)} · {sv.settings.difficulty} · turn {sv.summary.turn} · {formatPC(sv.summary.balance, { unlimited: sv.settings.unlimitedBudget })} · {new Date(sv.savedAt).toLocaleDateString()}
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-1">
@@ -173,12 +171,12 @@ export default function SettingsPage() {
               ))}
             </ul>
           )}
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+          <div className="mt-4 flex flex-wrap gap-2">
             <Button size="sm" icon={Download} disabled={!game} onClick={exportCurrent} title={game ? undefined : 'Start or continue a game first'}>
-              Export current game
+              Export game
             </Button>
             <Button size="sm" icon={Upload} loading={busy === 'import'} disabled={busy !== null} onClick={() => fileInput.current?.click()}>
-              Import a game file
+              Import game
             </Button>
             <input
               ref={fileInput}
@@ -194,34 +192,34 @@ export default function SettingsPage() {
               }}
             />
           </div>
-          <p className="mt-2 text-[12px] text-faint">Game files are plain JSON with your city and settings only. They are checked before loading.</p>
           {Object.keys(records).length > 0 ? (
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
-              <p className="text-[13px] text-muted">Challenge records (best scores) for {Object.keys(records).length} scenario and difficulty pair{Object.keys(records).length === 1 ? '' : 's'}.</p>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <p className="text-[13px] text-muted">Best scores: {Object.keys(records).length}</p>
               <Button size="sm" variant="ghost" icon={Trash2} onClick={() => { useRecords.getState().clear(); toast({ tone: 'success', title: 'Challenge records cleared' }); }}>
                 Clear records
               </Button>
             </div>
           ) : null}
+          </div>
         </section>
 
-        <section aria-labelledby="help" className="panel p-5">
-          <h2 id="help" className="text-lg font-semibold">
-            Help
+        <section aria-labelledby="help" className="border-t border-line py-7 md:grid md:grid-cols-[13rem_1fr] md:gap-x-10">
+          <h2 id="help" className="text-lg">
+            Reset
           </h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button icon={BookOpen} onClick={() => { s.update({ tutorialCompleted: false }); toast({ tone: 'info', title: 'The quick tour will start next time you open a city', body: 'You can also start it any time with the ? button in the city.' }); }}>
-              Replay the tutorial
+          <div className="mt-4 flex flex-wrap gap-2 md:mt-0">
+            <Button icon={BookOpen} onClick={() => { s.update({ tutorialCompleted: false }); toast({ tone: 'info', title: 'The tour starts next time you open a city' }); }}>
+              Replay tour
             </Button>
             <Button icon={RotateCcw} variant="ghost" onClick={() => { s.reset(); toast({ tone: 'success', title: 'Settings restored to defaults' }); }}>
-              Restore default settings
+              Reset settings
             </Button>
           </div>
         </section>
 
-        <div className="space-y-2 px-1">
-          <SimulationDisclosure />
-          <MapAttribution className="-ml-1.5" />
+        <div className="flex flex-col gap-3 border-t border-line pt-7 md:flex-row md:items-end md:justify-between">
+          <SimulationDisclosure className="max-w-lg" />
+          <MapAttribution className="-ml-1.5 self-start md:self-auto" />
         </div>
       </div>
 
@@ -250,7 +248,7 @@ function SpeedSlider({ label, value, onChange }: { label: string; value: number;
     <label className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
       <span className="text-sm">{label}</span>
       <span className="flex items-center gap-3">
-        <input type="range" min={0.5} max={2} step={0.1} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-11 w-48 accent-[var(--color-blue)]" />
+        <input type="range" min={0.5} max={2} step={0.1} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-11 w-48 accent-[var(--color-ink)]" />
         <span className="num w-10 text-right text-[13px] text-muted">{value.toFixed(1)}×</span>
       </span>
     </label>

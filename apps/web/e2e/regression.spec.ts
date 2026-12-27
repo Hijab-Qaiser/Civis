@@ -62,6 +62,12 @@ for (const game of GAMES) {
     await expect(won).toBeVisible();
     await won.getByRole('link', { name: 'View the report' }).click();
     await expect(page.getByRole('img', { name: /City score \d+ out of 100/ })).toBeVisible();
+    // The finished city and the same view without what was built are two different pictures.
+    await expect(page.getByRole('slider', { name: 'Compare before and after' })).toBeVisible();
+    const [after, before] = await page.locator('main figure img').evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
+    expect(before).toMatch(/^data:image\/jpeg/);
+    expect(before).not.toBe(after);
+    await expect(page.getByRole('img', { name: /^Your report card/ })).toBeVisible();
     await shot(page, `22-${game.scenarioId}-report`);
 
     // The city from before the import was set aside, not overwritten.

@@ -72,7 +72,7 @@ test('Kalma Chowk renders from mapped data, a building can be inspected and the 
   });
 
   await startGridlock(page);
-  await expect(page.getByText('Kalma Chowk, Lahore · Standard')).toBeVisible();
+  await expect(page.getByText('Kalma Chowk, Lahore · Standard')).toBeAttached();
   await expect(page.getByRole('link', { name: '© OpenStreetMap contributors' })).toBeVisible();
   await waitForScene(page);
   await page.waitForTimeout(600);

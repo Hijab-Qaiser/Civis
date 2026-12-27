@@ -8,10 +8,10 @@ import { featurePointer } from './picking.ts';
 
 /** Category colour groups for POI pins (icons and names appear in the inspector and list). */
 export function poiTone(category: string): string {
-  if (/bus|transit|station|parking|fuel/.test(category)) return '#a9cef5';
-  if (/school|college|university|library/.test(category)) return '#c9b8f5';
-  if (/hospital|clinic|police/.test(category)) return '#f4bbd0';
-  if (/worship|community/.test(category)) return '#b3e7d2';
+  if (/bus|transit|station|parking|fuel/.test(category)) return '#aecbe8';
+  if (/school|college|university|library/.test(category)) return '#cbbdec';
+  if (/hospital|clinic|police/.test(category)) return '#f0bcc8';
+  if (/worship|community/.test(category)) return '#b5dfca';
   return '#e4dccf';
 }
 

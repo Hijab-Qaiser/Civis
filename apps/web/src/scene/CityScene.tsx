@@ -38,17 +38,25 @@ function useGameAmbient(): Ambient {
   });
 }
 
-const HAZE_COLOR = new Color('#77705f');
+const HAZE_COLOR = new Color('#8f7d64');
 const TABLE_Y = -10;
+
+/** Fog doubles as haze: denser and warmer as `haze` rises from 0 to 1. */
+export function setHaze(fog: Fog, size: number, haze: number): void {
+  fog.color.set(SCENE_BACKGROUND).lerp(HAZE_COLOR, haze * 0.85);
+  fog.near = size * (1.4 - haze * 1.1);
+  fog.far = size * (4.2 - haze * 2.4);
+}
 
 /**
  * The city. `showcase` draws the mapped region only (landing page and previews): no gameplay
  * layers, picking or build tools.
  */
-export function CityScene({ data, index, quality, showcase = false, ambient: ambientOverride }: { data: RegionRenderData; index: FeatureIndex | null; quality: QualityProfile; showcase?: boolean; ambient?: Ambient }) {
+export function CityScene({ data, index, quality, showcase = false, still = false, ambient: ambientOverride }: { data: RegionRenderData; index: FeatureIndex | null; quality: QualityProfile; showcase?: boolean; still?: boolean; ambient?: Ambient }) {
   const gameAmbient = useGameAmbient();
   const ambient = ambientOverride ?? (showcase ? CALM : gameAmbient);
-  const reduced = useReducedMotion();
+  // `still` freezes decorative motion (the landing page's pause button), as reduced motion does.
+  const reduced = useReducedMotion() || still;
   const ambientOn = useSettings((s) => s.ambientAnimation);
   const distinguishEstimated = useSettings((s) => s.distinguishEstimatedHeights);
   const massingOn = useSettings((s) => s.illustrativeMassing);
@@ -68,12 +76,13 @@ export function CityScene({ data, index, quality, showcase = false, ambient: amb
   const cx = (b.minX + b.maxX) / 2;
   const cz = (b.minZ + b.maxZ) / 2;
 
-  // Fog doubles as haze: denser and warmer while the simulated air-quality score is poor.
+  // Hazier while the simulated air-quality score is poor.
   const haze = ambient.haze;
   useEffect(() => {
     scene.background = new Color(SCENE_BACKGROUND);
-    const color = new Color(SCENE_BACKGROUND).lerp(HAZE_COLOR, haze * 0.85);
-    scene.fog = new Fog(color, size * (1.4 - haze * 1.1), size * (4.2 - haze * 2.4));
+    const fog = new Fog(SCENE_BACKGROUND);
+    setHaze(fog, size, haze);
+    scene.fog = fog;
     return () => {
       scene.fog = null;
     };
@@ -92,11 +101,11 @@ export function CityScene({ data, index, quality, showcase = false, ambient: amb
 
   return (
     <>
-      <hemisphereLight args={['#e4ecf7', '#8b8174', 1.15]} />
+      <hemisphereLight args={['#e2e6ee', '#55504a', 0.95]} />
       <directionalLight
-        position={[cx - size * 0.45, size * 0.75, cz + size * 0.55]}
-        intensity={2.1}
-        color="#fff0da"
+        position={[cx - size * 0.62, size * 0.56, cz + size * 0.42]}
+        intensity={3.1}
+        color="#ffe9cf"
         castShadow={shadows}
         shadow-mapSize={[quality.shadowMapSize || 1024, quality.shadowMapSize || 1024]}
         shadow-camera-left={-half}
@@ -111,7 +120,7 @@ export function CityScene({ data, index, quality, showcase = false, ambient: amb
         <object3D attach="target" position={[cx, 0, cz]} />
       </directionalLight>
 
-      <directionalLight position={[cx + size * 0.6, size * 0.35, cz - size * 0.7]} intensity={0.45} color="#a9cef5" />
+      <directionalLight position={[cx + size * 0.6, size * 0.35, cz - size * 0.7]} intensity={0.6} color="#aecbe8" />
       <Studio cx={cx} cz={cz} size={size} tableY={TABLE_Y} />
 
       <GroundLayer bounds={b} landUse={city.landUse} greens={city.greens} water={city.water} materials={materials} shadows={shadows} />

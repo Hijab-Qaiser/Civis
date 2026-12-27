@@ -12,9 +12,9 @@ import { blueprintModel, catalogModel, type Footprint, type Part } from '../mode
 import { partsGeometry } from '../models/geometry.ts';
 import { Highlight } from './SelectionHighlight.tsx';
 
-export const VALID_COLOR = '#b3e7d2';
-export const INVALID_COLOR = '#f4bbd0';
-const NEUTRAL_COLOR = '#c9b8f5';
+export const VALID_COLOR = '#b5dfca';
+export const INVALID_COLOR = '#f0bcc8';
+const NEUTRAL_COLOR = '#cbbdec';
 /** A proposed link counts as pointed at within this distance of the cursor. */
 const LINK_PICK_M = 30;
 

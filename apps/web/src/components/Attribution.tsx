@@ -30,6 +30,15 @@ export function SimulationDisclosure({ className }: { className?: string }) {
   return <p className={cx('text-[12px] leading-relaxed text-faint', className)}>{SIMULATION_DISCLOSURE}</p>;
 }
 
+/** One line for the city view; the full statement is its tooltip and is read to screen readers. */
+export function SimulationNote({ className }: { className?: string }) {
+  return (
+    <p title={SIMULATION_DISCLOSURE} className={cx('text-[11px] text-muted', className)}>
+      Simulated, not a forecast<span className="sr-only">. {SIMULATION_DISCLOSURE}</span>
+    </p>
+  );
+}
+
 export function CreatorCredit({ className }: { className?: string }) {
   return <p className={cx('text-[12px] text-muted', className)}>Designed and developed by Hijab Qaiser</p>;
 }

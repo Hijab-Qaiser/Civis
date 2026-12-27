@@ -35,7 +35,7 @@ export function Rain({ bounds, intensity, animate, maxFps }: { bounds: Bounds2; 
       new ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: { time: { value: 0 }, height: { value: height }, color: { value: new Color('#a9cef5') } },
+        uniforms: { time: { value: 0 }, height: { value: height }, color: { value: new Color('#aecbe8') } },
         vertexShader:
           'attribute float tip; uniform float time; uniform float height; varying float vTip; void main(){ vec3 p = position; p.y = mod(p.y - time * 95.0, height) + tip * 7.0; p.x += tip * 1.2; vTip = tip; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
         fragmentShader: 'uniform vec3 color; varying float vTip; void main(){ gl_FragColor = vec4(color, 0.08 + 0.3 * vTip); }',

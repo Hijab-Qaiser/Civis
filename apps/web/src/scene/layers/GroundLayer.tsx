@@ -28,7 +28,7 @@ export function GroundLayer({ bounds, landUse, greens, water, materials, shadows
       <mesh name="table" rotation-x={-Math.PI / 2} position={[cx, -PLINTH_DEPTH, cz]} material={materials.table} receiveShadow={shadows} raycast={() => {}}>
         <planeGeometry args={[w * 12, d * 12]} />
       </mesh>
-      {landUse ? <mesh name="landuse" geometry={landUse.geometry} material={materials.area} receiveShadow={shadows} {...pickHandlers(landUse.ranges, 'landuse')} /> : null}
+      {landUse ? <mesh name="landuse" geometry={landUse.geometry} material={materials.landUse} receiveShadow={shadows} {...pickHandlers(landUse.ranges, 'landuse')} /> : null}
       {water ? <mesh name="water" geometry={water.geometry} material={materials.area} receiveShadow={shadows} /> : null}
       {greens ? <mesh name="greens" geometry={greens.geometry} material={materials.area} receiveShadow={shadows} {...pickHandlers(greens.ranges, 'green')} /> : null}
     </group>

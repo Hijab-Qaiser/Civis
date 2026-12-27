@@ -1,11 +1,11 @@
 import { lazy, Suspense, useMemo, useRef } from 'react';
 import type { BlueprintComponentRef } from '@civis/engine';
+import { ArrowRight } from 'lucide-react';
 import { useEngine } from '../../engine-adapter/engine-context.tsx';
 import { webglAvailable } from '../../scene/quality.ts';
 import { useReducedMotion } from '../../hooks/use-reduced-motion.ts';
-import { formatPC } from '../../utilities/format.ts';
-import { cx } from '../../utilities/cx.ts';
 import { useInView } from '../../hooks/use-in-view.ts';
+import { href } from '../../routes/router.ts';
 
 /** The 3D model loads when it scrolls into view; the text beside it never waits for it. */
 const TeaserCanvas = lazy(() => import('./TeaserCanvas.tsx').catch(() => ({ default: () => <></> })));
@@ -21,56 +21,35 @@ const PARTS: readonly BlueprintComponentRef[] = [
   { componentId: 'amenity-shade-trees', count: 1 },
 ];
 
-export function WorkshopTeaser({ className }: { className?: string }) {
+/** A design from the Workshop that comes together as it scrolls into place. */
+export function WorkshopTeaser() {
   const engine = useEngine();
   const box = useRef<HTMLDivElement>(null);
-  const inView = useInView(box, '0px');
+  const inView = useInView(box, '100px');
   const reduced = useReducedMotion();
   const supported = useMemo(() => webglAvailable(), []);
   const stats = useMemo(() => engine.calculateBlueprintStats({ baseId: BASE, components: PARTS }), [engine]);
-  const catalog = useMemo(() => engine.getWorkshopCatalog(), [engine]);
   const footprint = useMemo(() => ({ width: stats.footprint.width, depth: stats.footprint.depth }), [stats.footprint.width, stats.footprint.depth]);
-  const name = (id: string) => catalog.components.find((c) => c.id === id)?.name ?? id;
-  const base = catalog.bases.find((b) => b.id === BASE);
 
   return (
-    <div className={cx('grid gap-5 md:grid-cols-[1.1fr_1fr] md:items-center', className)}>
-      <div ref={box} className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-[radial-gradient(90%_80%_at_50%_40%,#20263a_0%,#14171f_70%)]">
+    <section aria-labelledby="workshop-heading" className="relative mx-auto flex max-w-[1440px] flex-col-reverse md:block md:h-svh">
+      <div ref={box} role="img" aria-label="A bus station from the Workshop, shown part by part" className="relative h-[62svh] md:absolute md:inset-0 md:h-auto">
         {supported && inView ? (
           <Suspense fallback={null}>
-            <TeaserCanvas baseId={BASE} footprint={footprint} components={PARTS} animate={!reduced} />
+            <TeaserCanvas baseId={BASE} footprint={footprint} components={PARTS} box={box} still={reduced} />
           </Suspense>
         ) : null}
-        <p className="absolute bottom-3 left-3 rounded-lg bg-midnight/70 px-2.5 py-1 text-[11px] text-muted backdrop-blur">Exploded view · a design made in the Workshop</p>
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(var(--color-midnight),transparent_22%,transparent_78%,var(--color-midnight))]" />
       </div>
-      <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-lavender">Infrastructure Workshop</p>
-        <h3 className="mt-2 font-display text-2xl font-semibold">Design it part by part</h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          Start from a {base?.name.toLowerCase() ?? 'base'}, then add materials, a solar roof, storage, step-free access and shade. Every part changes the cost and the simulated effect before you place it in the city.
-        </p>
-        <ul aria-label="Parts in this design" className="mt-4 flex flex-wrap gap-1.5">
-          {[base?.name ?? 'Base', ...PARTS.map((p) => name(p.componentId))].map((n) => (
-            <li key={n} className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-[12px] text-ink">
-              {n}
-            </li>
-          ))}
-        </ul>
-        <dl className="num mt-4 grid grid-cols-3 gap-2 text-[12px]">
-          <div className="rounded-xl border border-line p-2.5">
-            <dt className="text-faint">Cost</dt>
-            <dd className="mt-0.5 text-sm text-ink">{formatPC(stats.constructionCost)}</dd>
-          </div>
-          <div className="rounded-xl border border-line p-2.5">
-            <dt className="text-faint">Sustainability</dt>
-            <dd className="mt-0.5 text-sm text-mint">{Math.round(stats.sustainabilityScore)}/100</dd>
-          </div>
-          <div className="rounded-xl border border-line p-2.5">
-            <dt className="text-faint">Accessibility</dt>
-            <dd className="mt-0.5 text-sm text-lavender">{Math.round(stats.accessibilityScore)}/100</dd>
-          </div>
-        </dl>
+      <div className="relative flex flex-col justify-center px-5 pt-24 md:pointer-events-none md:h-full md:px-12 md:pt-0">
+        <h2 id="workshop-heading" className="statement text-[clamp(2.75rem,5.6vw,5.25rem)]">
+          <span className="block text-muted">Design it</span> your way.
+        </h2>
+        <p className="mt-4 max-w-xs text-muted">Build your own infrastructure, part by part.</p>
+        <a href={href('/scenarios')} className="group pointer-events-auto mt-6 inline-flex min-h-11 items-center gap-2 self-start font-medium">
+          Start a city <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </a>
       </div>
-    </div>
+    </section>
   );
 }

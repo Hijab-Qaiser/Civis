@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { GameState, MetricId, RegionRenderData } from '@civis/engine';
 import { DEFAULT_ECONOMY_RULES } from '@civis/engine';
-import { AlertTriangle, Check, MapPin, RotateCcw, RotateCw, X } from 'lucide-react';
+import { AlertTriangle, RotateCcw, RotateCw, X } from 'lucide-react';
 import { useEngine, useEngineRead } from '../../../engine-adapter/engine-context.tsx';
 import { placementRequest, toolTarget, useBuild } from '../../../stores/build.ts';
 import { camera } from '../../../stores/camera.ts';
@@ -17,11 +17,11 @@ export function MetricChanges({ change }: { change: Readonly<Partial<Record<Metr
   const entries = (Object.entries(change) as [MetricId, number][]).filter(([, v]) => v !== 0);
   if (entries.length === 0) return <p className="text-[12px] text-muted">No measurable change predicted.</p>;
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Predicted change (simulated)">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1.5" aria-label="Predicted change (simulated)">
       {entries.map(([m, v]) => {
         const meta = METRIC_BY_ID[m];
         return (
-          <li key={m} className={cx('num inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px]', v > 0 ? 'border-mint/40 text-mint' : 'border-pink/40 text-pink')}>
+          <li key={m} className={cx('num inline-flex items-center gap-1.5 text-[13px]', v > 0 ? 'text-mint' : 'text-pink')}>
             <meta.icon aria-hidden className="size-3.5" />
             <span className="sr-only">{meta.label}</span>
             <span aria-hidden>{meta.short}</span> {formatDelta(v)}
@@ -87,21 +87,23 @@ export function PlacementCard({ state, data, className }: { state: GameState; da
   return (
     <section aria-label={`Placing ${tool.name}`} className={className}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-lavender">{tool.kind === 'move' ? 'Moving' : 'Placing'}</p>
-          <h2 className="truncate text-base font-semibold">{tool.name}</h2>
-        </div>
-        <IconButton icon={X} label="Stop placing (Esc)" onClick={() => useBuild.getState().cancel()} />
+        <h2 className="min-w-0 pt-2 text-lg leading-tight">{tool.name}</h2>
+        <IconButton className="-mr-2" icon={X} label="Stop placing (Esc)" onClick={() => useBuild.getState().cancel()} />
       </div>
-      <p className="mt-1 text-[13px] leading-snug text-muted">{tool.kind === 'move' ? `Choose the new spot inside a build site. ${fee > 0 ? `Moving costs ${formatPC(fee)} (${Math.round(DEFAULT_ECONOMY_RULES.relocationFeeRate * 100)}% of the ${formatPC(moving?.totalInvested ?? 0)} invested).` : 'Moving is free in the turn it was built.'}` : placementHint(mode)}</p>
+      {tool.kind === 'move' ? (
+        <p className="mt-1 text-[13px] leading-snug text-muted" title={fee > 0 ? `${Math.round(DEFAULT_ECONOMY_RULES.relocationFeeRate * 100)}% of the ${formatPC(moving?.totalInvested ?? 0)} invested` : undefined}>
+          {fee > 0 ? `Moving costs ${formatPC(fee)}.` : 'Moving is free this turn.'}
+        </p>
+      ) : def ? (
+        <p className="mt-1 text-[13px] leading-snug text-muted md:hidden">{def.description}</p>
+      ) : null}
 
       {kind === 'ground' ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <label className="flex min-w-0 basis-full items-center gap-2">
-            <MapPin aria-hidden className="size-4 shrink-0 text-muted" />
-            <span className="sr-only">Go to a build site</span>
+                        <span className="sr-only">Go to a build site</span>
             <select
-              className="h-11 min-w-0 flex-1 rounded-[10px] border border-line bg-surface-2 px-2 text-sm"
+              className="h-11 min-w-0 flex-1 rounded-full border-r-12 border-transparent bg-ink/[0.07] px-4 text-sm"
               value=""
               onChange={(e) => {
                 goToZone(e.target.value);
@@ -118,7 +120,7 @@ export function PlacementCard({ state, data, className }: { state: GameState; da
           </label>
           {rotatable ? (
             <div className="flex items-center gap-1" role="group" aria-label="Rotation">
-              <span className="mr-1 text-[12px] text-muted">Rotation</span>
+              <span className="mr-1 text-[13px] text-muted">Rotation</span>
               <IconButton icon={RotateCcw} label="Rotate left 15° (Shift+R)" onClick={() => useBuild.getState().rotate(-15)} />
               <span className="num w-10 text-center text-sm" aria-live="polite">
                 {Math.round(rotation)}°
@@ -133,11 +135,11 @@ export function PlacementCard({ state, data, className }: { state: GameState; da
         </p>
       ) : null}
 
-      <div className="mt-3 min-h-[3.5rem] rounded-xl bg-white/[0.03] p-3" aria-live="polite">
+      <div className="mt-4 min-h-[3rem]" aria-live="polite">
         {tool.kind === 'move' ? (
-          <p className="text-[13px] text-muted">{cursor ? 'The engine checks the new spot when you confirm.' : 'Point at the map to choose a spot.'}</p>
+          <p className="text-[13px] text-muted">{cursor ? 'Checked when you confirm.' : 'Point at a new spot.'}</p>
         ) : preview.status === 'idle' ? (
-          <p className="text-[13px] text-muted">{kind === 'ground' ? 'Point at the map, or choose a build site above.' : 'Point at a highlighted target on the map.'}</p>
+          <p className="text-[13px] text-muted">{placementHint(mode)}</p>
         ) : preview.status === 'invalid' ? (
           <ul className="space-y-1">
             {preview.errors.map((e, i) => (
@@ -163,24 +165,23 @@ export function PlacementCard({ state, data, className }: { state: GameState; da
               <dt className="text-muted">Upkeep</dt>
               <dd className="text-right">{formatPC(preview.preview.maintenancePerTurn)} / turn</dd>
             </dl>
-            {!affordable ? <p className="mt-1.5 text-[12px] text-pink">Not enough budget: {formatPC(state.budget.balance)} available.</p> : null}
-            <div className="mt-2">
-              <p className="mb-1 text-[11px] text-faint">Predicted change (simulated)</p>
+            {!affordable ? <p className="mt-1.5 text-[12px] text-pink">Over budget. You have {formatPC(state.budget.balance)}.</p> : null}
+            <div className="mt-4">
+              <p className="mb-1.5 text-[12px] text-faint">Predicted effect, simulated</p>
               <MetricChanges change={preview.preview.predictedMetricChange} />
             </div>
           </>
         )}
       </div>
 
-      <div className="mt-3 flex gap-2">
+      <div className="mt-5 flex gap-2">
         <Button variant="ghost" onClick={() => useBuild.getState().cancel()}>
           Done
         </Button>
-        <Button variant="primary" icon={Check} className="flex-1" disabled={!canCommit} onClick={() => commitBuild(engine)}>
+        <Button variant="primary" title="Click the map or press Enter. R rotates, arrow keys nudge, Esc stops." className="flex-1" disabled={!canCommit} onClick={() => commitBuild(engine)}>
           {tool.kind === 'move' ? 'Move here' : valid ? `Build · ${formatPC(preview.preview.constructionCost)}` : 'Build here'}
         </Button>
       </div>
-      <p className="mt-2 hidden text-[11px] text-faint md:block">Click the map to build. R rotates, arrow keys nudge, Enter builds, Esc stops.</p>
     </section>
   );
 }

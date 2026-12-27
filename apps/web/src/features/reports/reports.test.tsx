@@ -1,9 +1,10 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CivisEngine } from '@civis/engine';
 import { createTestEngine, expectOk, renderWithEngine, TEST_REGIONS } from '../../tests/test-engine.tsx';
 import { useRecords, gameKey } from '../../stores/records.ts';
+import { useSnapshot } from '../../stores/snapshot.ts';
 import { useSettings } from '../../stores/settings.ts';
 import { SIMULATION_DISCLOSURE } from '../../components/Attribution.tsx';
 import { cardFileName, CREATOR_CREDIT, highlightsOf, shareSummary } from './share-card.ts';
@@ -23,6 +24,7 @@ async function finishedScenario(engine: CivisEngine) {
 
 beforeEach(() => {
   useRecords.getState().clear();
+  useSnapshot.setState({ image: null });
   window.location.hash = '';
 });
 afterEach(() => useTutorial.getState().close());
@@ -97,12 +99,12 @@ describe('impact dashboard', () => {
     expectOk(engine.advanceTurn());
     expectOk(engine.advanceTurn());
     renderWithEngine(<ImpactPage />, engine);
-    expect(screen.getByRole('heading', { name: 'Impact dashboard' })).toBeInTheDocument();
-    const perf = screen.getByRole('region', { name: 'Current performance' });
+    expect(screen.getByRole('heading', { name: 'Impact' })).toBeInTheDocument();
+    const perf = screen.getByRole('region', { name: 'Scores' });
     for (const label of ['Air quality', 'Mobility', 'Sustainability', 'Flood resilience', 'Accessibility', 'Satisfaction']) expect(within(perf).getByText(label)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Finances' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Simulated events' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Show as table' }));
+    await user.click(screen.getByRole('button', { name: 'Show table' }));
     const table = screen.getByRole('table');
     // One row per snapshot turn (0, 1, 2), the last marked "now".
     expect(within(table).getAllByRole('row')).toHaveLength(4);
@@ -129,14 +131,41 @@ describe('city report', () => {
     expect(screen.getByRole('img', { name: `City score ${Math.round(report.score.total)} out of 100` })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Gridlock' })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: /Simulated scores at the start and now/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Download report card' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download card' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy summary' })).toBeInTheDocument();
     // jsdom cannot share files, so no share button is offered.
     expect(screen.queryByRole('button', { name: /Share/ })).toBeNull();
+    for (const name of ['Goals', 'Finances', 'Infrastructure']) expect(screen.getByRole('region', { name })).toBeInTheDocument();
     expect(screen.getByText('Designed and developed by Hijab Qaiser')).toBeInTheDocument();
-    expect(screen.getByText(/Nothing is uploaded and there is no public link/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing is uploaded/)).toBeInTheDocument();
     await waitFor(() => expect(useRecords.getState().records['gridlock:beginner']?.plays).toBe(1));
     expect(gameKey(state)).toContain('gridlock:beginner');
+  });
+
+  it('compares the same view of the city before and after, and falls back to the unbuilt region', async () => {
+    const { engine } = createTestEngine();
+    const state = await finishedScenario(engine);
+    const view = renderWithEngine(<ReportPage />, engine);
+    expect(screen.getByRole('img', { name: /before you built anything/ })).toBeInTheDocument();
+    expect(screen.queryByRole('slider')).toBeNull();
+    view.unmount();
+
+    useSnapshot.setState({ image: { after: 'data:image/jpeg;base64,AA', before: 'data:image/jpeg;base64,BB', gameKey: gameKey(state), turn: state.turn } });
+    renderWithEngine(<ReportPage />, engine);
+    expect(screen.getByRole('img', { name: /^Your city in/ })).toBeInTheDocument();
+    const before = screen.getByRole('img', { name: 'The same view before you built.' });
+    const slider = screen.getByRole('slider', { name: 'Compare before and after' });
+    fireEvent.change(slider, { target: { value: '80' } });
+    expect(slider).toHaveAttribute('aria-valuetext', '80% before, 20% after');
+    expect(before.style.clipPath).toMatch(/^inset\(0(px)? 20% 0(px)? 0(px)?\)$/);
+  });
+
+  it('never shows the pictures of another game', async () => {
+    const { engine } = createTestEngine();
+    await finishedScenario(engine);
+    useSnapshot.setState({ image: { after: 'data:image/jpeg;base64,AA', before: null, gameKey: 'another-game', turn: 3 } });
+    renderWithEngine(<ReportPage />, engine);
+    expect(screen.queryByRole('img', { name: /^Your city in/ })).toBeNull();
   });
 
   it('plays the same challenge again from the report', async () => {

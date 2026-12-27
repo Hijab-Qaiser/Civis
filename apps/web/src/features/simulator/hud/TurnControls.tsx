@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { GameState, TurnReport } from '@civis/engine';
-import { FileText, Flag, Hourglass, Map as MapIcon, Redo2, RotateCcw, Undo2 } from 'lucide-react';
+import { FileText, Map as MapIcon, Redo2, RotateCcw, Undo2 } from 'lucide-react';
 import { useEngine, useEngineRead } from '../../../engine-adapter/engine-context.tsx';
 import { Button, IconButton, LinkButton } from '../../../design-system/Button.tsx';
 import { Dialog } from '../../../design-system/Dialog.tsx';
@@ -81,7 +81,6 @@ export function EndTurnButton({ state, onReport, className }: { state: GameState
   return (
     <Button
       variant="primary"
-      icon={Hourglass}
       data-tour="end-turn"
       className={className}
       disabled={over}
@@ -109,10 +108,10 @@ export function TurnSummary({ report, state, onClose }: { report: TurnReport | n
       title={title}
       description={
         report.status === 'completed'
-          ? 'Every required objective is met. Your city report is ready.'
+          ? 'You met every required goal.'
           : report.status === 'failed'
-            ? 'A required objective can no longer be met, or the last turn has passed. You can still look around, undo, and read the report.'
-            : 'Income collected and upkeep paid. Simulated events this turn are listed below.'
+            ? 'A goal was missed. You can still undo.'
+            : undefined
       }
       footer={
         ended ? (
@@ -153,13 +152,13 @@ export function TurnSummary({ report, state, onClose }: { report: TurnReport | n
         <dt className="text-muted">Balance</dt>
         <dd className="text-right font-medium">{formatPC(state.budget.balance, { unlimited: state.budget.unlimited })}</dd>
       </dl>
-      {report.maintenancePaid < report.maintenanceDue ? <p className="mt-2 text-[12px] text-pink">Unpaid upkeep reduces how well your infrastructure works until it is paid.</p> : null}
+      {report.maintenancePaid < report.maintenanceDue ? <p className="mt-2 text-[12px] text-pink">Unpaid upkeep weakens your infrastructure.</p> : null}
       {report.events.length > 0 ? (
         <ul className="mt-4 space-y-2">
           {report.events.map((ev) => (
-            <li key={ev.eventId} className="rounded-xl border border-line bg-surface-2 p-3">
+            <li key={ev.eventId} className="rounded-xl bg-ink/[0.045] p-3.5">
               <p className="flex items-center gap-1.5 text-sm font-medium">
-                <Flag aria-hidden className="size-3.5 text-lavender" /> {ev.label} <span className="text-[11px] font-normal text-faint">simulated event</span>
+                {ev.label} <span className="text-[12px] font-normal text-faint">Simulated event</span>
               </p>
               <p className="mt-0.5 text-[12px] leading-snug text-muted">{ev.description}</p>
               {ev.cost > 0 ? <p className="num mt-1 text-[12px] text-pink">Cost {formatPC(ev.cost)}</p> : null}
@@ -171,16 +170,6 @@ export function TurnSummary({ report, state, onClose }: { report: TurnReport | n
   );
 }
 
-export function ResetCityButton() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <IconButton icon={RotateCcw} label="Reset the city" onClick={() => setOpen(true)} />
-      <ResetCityDialog open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
-
 export function ResetCityDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const engine = useEngine();
   return (
@@ -188,7 +177,7 @@ export function ResetCityDialog({ open, onClose }: { open: boolean; onClose: () 
       open={open}
       onClose={onClose}
       title="Reset the city?"
-      description="Everything you built is removed and the budget and turn go back to the start. Your saved designs are kept. You can undo this."
+      description="Everything you built is removed. Saved designs stay. You can undo this."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

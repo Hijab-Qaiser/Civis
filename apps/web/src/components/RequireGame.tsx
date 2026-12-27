@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { GameState } from '@civis/engine';
-import { Map, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { useEngine, useGameState } from '../engine-adapter/engine-context.tsx';
 import { resumeSave, useResumableSaves } from '../engine-adapter/session.ts';
 import { presentErrors } from '../engine-adapter/errors.ts';
@@ -29,14 +29,14 @@ export function RequireGame({ children, what }: { children: (state: GameState) =
   };
   return (
     <main tabIndex={-1} className="grid min-h-full place-items-center p-6 outline-none">
-      <div className="panel max-w-md p-6">
-        <h1 data-route-focus tabIndex={-1} className="text-xl font-semibold outline-none">
+      <div className="max-w-md">
+        <h1 data-route-focus tabIndex={-1} className="statement text-4xl outline-none">
           No city in progress
         </h1>
-        <p className="mt-2 text-sm text-muted">Start a challenge or the sandbox first, then come back to {what}.</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <LinkButton href={href('/scenarios')} variant="primary" icon={Map}>
-            Choose a scenario
+        <p className="mt-3 text-muted">Start one first to see {what}.</p>
+        <div className="mt-7 flex flex-wrap gap-2">
+          <LinkButton href={href('/scenarios')} variant="primary">
+            Challenges
           </LinkButton>
           {latest ? (
             <Button icon={Play} loading={busy} onClick={resume}>

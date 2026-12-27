@@ -43,10 +43,10 @@ export function InfrastructureInspector({ state, className }: { state: GameState
     <section aria-label="Selected infrastructure" className={className}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-lavender">
-            <category.icon aria-hidden className="size-3.5" /> {item.origin === 'blueprint' ? 'Your design' : category.label} · simulated
+          <p className="flex items-center gap-1.5 text-[12px] font-normal text-faint">
+            {item.origin === 'blueprint' ? 'Your design' : category.label} 
           </p>
-          <h2 className="mt-1 truncate text-lg font-semibold">{item.name}</h2>
+          <h2 className="mt-1 truncate text-xl">{item.name}</h2>
         </div>
         <div className="-mr-2 -mt-1 flex">
           {position ? <IconButton icon={MapPin} label="Centre the camera here" onClick={() => camera()?.focus(position.x, position.z, 60)} /> : null}
@@ -77,21 +77,21 @@ export function InfrastructureInspector({ state, className }: { state: GameState
       {contribution ? <p className="mt-1.5 text-[12px] leading-snug text-muted">{contribution.note}</p> : null}
       {item.blueprint ? (
         <p className="mt-1.5 text-[12px] text-muted">
-          Built from “{item.blueprint.name}” version {item.blueprint.version}. Later edits to the design do not change it.
+          From “{item.blueprint.name}”, version {item.blueprint.version}.
         </p>
       ) : null}
 
       {def && def.upgrades.length > 0 ? (
         <>
-          <h3 className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-faint">Upgrades</h3>
+          <h3 className="mt-4 text-[12px] font-normal text-faint">Upgrades</h3>
           <ul className="mt-1 space-y-1.5">
             {def.upgrades.map((u) => {
               const installed = item.upgrades.includes(u.id);
               const cost = upgradeCost(u.cost);
               return (
-                <li key={u.id} className="rounded-xl border border-line bg-surface-2 p-2.5">
+                <li key={u.id} title={u.description} className="py-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium">{u.name}</span>
+                    <span className="text-sm">{u.name}</span>
                     {installed ? (
                       <span className="text-[12px] text-mint">Installed</span>
                     ) : (
@@ -100,7 +100,7 @@ export function InfrastructureInspector({ state, className }: { state: GameState
                       </Button>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[12px] leading-snug text-muted">{u.description}</p>
+                  <span className="sr-only">{u.description}</span>
                 </li>
               );
             })}
@@ -108,8 +108,7 @@ export function InfrastructureInspector({ state, className }: { state: GameState
         </>
       ) : null}
 
-      <h3 className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-faint">Change</h3>
-      <div className="mt-1.5 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-1.5">
         {movable ? (
           <Button
             size="sm"
@@ -138,7 +137,7 @@ export function InfrastructureInspector({ state, className }: { state: GameState
         </Button>
       </div>
       <p className="mt-2 text-[12px] leading-snug text-faint">
-        {movable || rotatable ? (fees.relocation === 0 ? 'Moving or rotating is free this turn. ' : `Moving or rotating costs ${formatPC(fees.relocation)} (${pct(DEFAULT_ECONOMY_RULES.relocationFeeRate)} of the investment). `) : 'Upgrades to mapped roads, roofs and stops cannot be moved. '}
+        {movable || rotatable ? (fees.relocation === 0 ? 'Changes are free this turn.' : `Moving or rotating costs ${formatPC(fees.relocation)}.`) : 'Fixed to its place on the map.'}
       </p>
 
       <Dialog

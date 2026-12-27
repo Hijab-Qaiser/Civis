@@ -37,25 +37,25 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         if (e.target === ref.current) onClose();
       }}
       className={cx(
-        'm-auto w-[min(92vw,460px)] rounded-[var(--radius-panel)] border border-line bg-surface-1 p-0 text-ink shadow-panel backdrop:bg-midnight/70 backdrop:backdrop-blur-sm',
+        'm-auto w-[min(92vw,460px)] panel-in rounded-3xl bg-surface-1 p-0 text-ink shadow-panel ring-1 ring-ink/[0.07] backdrop:bg-midnight/75 max-md:mb-2',
         className,
       )}
     >
       {open ? (
-        <div className="p-5">
+        <div className="p-6">
           <div className="flex items-start justify-between gap-4">
-            <h2 id={titleId} className="text-lg font-semibold">
+            <h2 id={titleId} className="text-2xl">
               {title}
             </h2>
             <IconButton icon={X} label="Close" onClick={onClose} className="-mr-2 -mt-2" />
           </div>
           {description ? (
-            <div id={descId} className="mt-1 text-sm text-muted">
+            <div id={descId} className="mt-1.5 text-sm leading-relaxed text-muted">
               {description}
             </div>
           ) : null}
           {children ? <div className="mt-4">{children}</div> : null}
-          {footer ? <div className="mt-5 flex flex-wrap justify-end gap-2">{footer}</div> : null}
+          {footer ? <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div> : null}
         </div>
       ) : null}
     </dialog>

@@ -49,7 +49,7 @@ export function CityCanvas({ data, index, label, children }: { data: RegionRende
         <div className="panel max-w-md p-6">
           <MonitorX aria-hidden className="size-6 text-pink" />
           <h2 className="mt-3 text-lg font-semibold">3D view unavailable</h2>
-          <p className="mt-2 text-sm text-muted">This browser or device cannot create a WebGL context, so the 3D city cannot be drawn. The feature list, inspector and every other panel still work.</p>
+          <p className="mt-2 text-sm text-muted">This browser cannot draw 3D (WebGL). Every panel still works.</p>
         </div>
       </div>
     );
@@ -87,7 +87,7 @@ export function CityCanvas({ data, index, label, children }: { data: RegionRende
         <div role="alert" className="absolute inset-0 grid place-items-center bg-midnight/85 p-6">
           <div className="panel max-w-sm p-5 text-center">
             <h2 className="text-lg font-semibold">The 3D view was interrupted</h2>
-            <p className="mt-2 text-sm text-muted">The graphics context was lost (often after the device ran low on memory). Your game is safe.</p>
+            <p className="mt-2 text-sm text-muted">Your device may be low on memory. Your game is safe.</p>
             <Button
               className="mt-4"
               variant="primary"
@@ -97,7 +97,7 @@ export function CityCanvas({ data, index, label, children }: { data: RegionRende
                 setCanvasKey((k) => k + 1);
               }}
             >
-              Reload the 3D view
+              Reload view
             </Button>
           </div>
         </div>
