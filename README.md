@@ -60,27 +60,27 @@ API.
 | **Infrastructure Workshop** | Design your own bus station, community hub, park pavilion or stormwater station from 26 components, look at it in an exploded view, then build it in the city. |
 | **Six explained scores** | Air quality, mobility, sustainability, flood resilience, accessibility and satisfaction, each with a breakdown of what drives it. |
 | **Map overlays** | Simulated flood hotspots, the reach of what you built, where you can build, and the mapped transport network. |
-| **Impact dashboard and city report** | Turn-by-turn charts, a before-and-after table, achievements and a report card you can download. |
+| **Impact dashboard and city report** | Turn-by-turn charts, a before-and-after view of your city, achievements and a report card you can download. |
 | **Saving** | Every change is saved in your browser. Undo and redo, and export or import a game as a file. |
 
 ## Interface
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/landing.png" alt="Landing page: the Civis name, the line Small decisions, better cities, a Build your city button and a live 3D miniature of Gulberg" width="100%"></td>
-    <td width="50%"><img src="docs/screenshots/scenarios.png" alt="Challenge selection: Clean Air, Floodproof and Gridlock cards, each with a plan of the mapped area, difficulty levels, budget, turns and objectives" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/landing.png" alt="Landing page: the headline Reimagine Lahore, a Play Civis button and a live 3D model of Gulberg on a dark background" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/scenarios.png" alt="Challenge selection: Clean Air, Floodproof and Gridlock, each over a 3D view of its own neighbourhood, with a difficulty choice and a Start button" width="100%"></td>
   </tr>
   <tr>
-    <td><b>Start</b><br><sub>A live 3D miniature of each neighbourhood.</sub></td>
-    <td><b>Choose a challenge</b><br><sub>Plans drawn from the map data, with goals, budget and turns.</sub></td>
+    <td><b>Start</b><br><sub>A live 3D model that moves through each neighbourhood as you scroll.</sub></td>
+    <td><b>Choose a challenge</b><br><sub>Each one in its own neighbourhood. Goals, budget and assumptions open on request.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/impact.png" alt="Impact dashboard for a completed Clean Air game: air quality from 34.7 to 51.6, mobility from 62.1 to 74.8 and four more scores with their starting values, above turn-by-turn charts" width="100%"></td>
-    <td width="50%"><img src="docs/screenshots/report.png" alt="City report for a completed Clean Air game: a view of the city, a score of 60 out of 100, a before-and-after table and two achievements" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/impact.png" alt="Impact dashboard for a completed Clean Air game: air quality 51.6, up 16.9, mobility 74.8, up 12.7, and four more scores, each with its turn-by-turn chart" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/report.png" alt="City report for a completed Clean Air game: one view of the city split into before and after by a slider" width="100%"></td>
   </tr>
   <tr>
-    <td><b>Impact dashboard</b><br><sub>Where each score started, where it is now, and what drives it.</sub></td>
-    <td><b>City report</b><br><sub>Final score, before and after, achievements and a card to download.</sub></td>
+    <td><b>Impact dashboard</b><br><sub>Each score, its trend and what drives it.</sub></td>
+    <td><b>City report</b><br><sub>Your city before and after, the final score and a card to download.</sub></td>
   </tr>
 </table>
 
@@ -225,7 +225,15 @@ The build is a folder of plain files that works on any static host. See [docs/de
 
 ## Project status
 
-@@STATUS@@
+Checked on 27 December 2026, on Windows 11.
+
+| Item | Status |
+|---|---|
+| Engine and interface tests (`npm test`) | 295 tests pass, including every challenge won at every difficulty |
+| Type checking (`npm run typecheck`) | passes |
+| Full games in a real browser (`npm run e2e`) | 25 tests pass in Chromium. They build, save, reload and win all three challenges |
+| Accessibility | automated axe checks for WCAG 2.2 A and AA pass on every screen, at desktop and phone size |
+| Production build on a plain static host (`npm run e2e:hosting`) | passes, in a sub-path and under a strict Content-Security-Policy |
 
 ### Known limitations
 
@@ -268,7 +276,7 @@ pictures above. The extract was provided by [Geofabrik](https://download.geofabr
 Built with [React](https://react.dev/), [Three.js](https://threejs.org/),
 [React Three Fiber](https://r3f.docs.pmnd.rs/), [Zustand](https://zustand.docs.pmnd.rs/),
 [Tailwind CSS](https://tailwindcss.com/), [Vite](https://vite.dev/), [Proj4js](http://proj4js.org/) and
-[Lucide](https://lucide.dev/). Typefaces: Inter and Space Grotesk, served through [Fontsource](https://fontsource.org/).
+[Lucide](https://lucide.dev/). Typeface: Instrument Sans, served through [Fontsource](https://fontsource.org/).
 
 - **Source code:** [MIT License](LICENSE).
 - **Map data** in `data/lahore/` and the site files derived from it in `packages/engine/src/scenarios/sites/`:
