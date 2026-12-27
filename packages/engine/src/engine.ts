@@ -14,7 +14,7 @@ import { createEnvironment, isAvailable, simulate, type GameEnvironment } from '
 import { pointInMultiPolygon, ringOverlapsMultiPolygon } from './geography/geometry.ts';
 import type { ItemRegistry } from './infrastructure/item-model.ts';
 import { ActionHistory, DEFAULT_HISTORY_LIMIT } from './history/history.ts';
-import { evaluateObjectives, type ObjectiveProgress } from './objectives/evaluate.ts';
+import { evaluateObjectives, previewObjective, type ObjectivePreview, type ObjectiveProgress } from './objectives/evaluate.ts';
 import { AUTOSAVE_SLOT, buildSaveFile, deleteSlot, listSlots, parseSave, readSlot, serializeSave, writeSlot, type DatasetMigration, type SaveFile, type SaveSettings, type SaveSlotInfo, type StorageAdapter } from './persistence/saves.ts';
 import { bundledSites } from './scenarios/bundled-sites.ts';
 import { DEFAULT_SCENARIOS } from './scenarios/default-scenarios.ts';
@@ -94,6 +94,26 @@ export interface CatalogEntry {
   /** Number of eligible sites/targets in the current region (zones, roads, roofs, facilities, links). */
   readonly eligibleTargets: number;
   readonly unavailableReason: string | null;
+}
+
+/** A scenario as listed by `getAvailableScenarios()`. Every value is a hypothetical gameplay assumption. */
+export interface ScenarioSummary {
+  readonly id: string;
+  readonly name: string;
+  readonly tagline: string;
+  readonly description: string;
+  readonly regionId: string;
+  readonly focusMetrics: readonly MetricId[];
+  readonly assumptions: SimulationAssumptions;
+  readonly assumptionNotes: readonly string[];
+  readonly startingBudget: ScenarioDefinition['startingBudget'];
+  /** Planning credits per turn before the satisfaction and difficulty adjustments. */
+  readonly incomePerTurn: number;
+  readonly maxTurns: ScenarioDefinition['maxTurns'];
+  readonly challenges: readonly string[];
+  readonly workshopEnabled: boolean;
+  /** Objectives with targets, units and labels resolved for each difficulty. */
+  readonly objectives: readonly ObjectivePreview[];
 }
 
 export interface RegionSummary {
@@ -409,9 +429,29 @@ export class CivisEngine {
     return ok(b ?? null);
   }
 
-  /** The bundled scenarios with their hypothetical assumptions, budgets and turn limits. */
-  getAvailableScenarios(): Array<{ id: string; name: string; tagline: string; description: string; regionId: string; focusMetrics: readonly MetricId[]; assumptions: SimulationAssumptions; assumptionNotes: readonly string[]; startingBudget: ScenarioDefinition['startingBudget']; maxTurns: ScenarioDefinition['maxTurns']; challenges: readonly string[] }> {
-    return this.scenarios.map((s) => ({ id: s.id, name: s.name, tagline: s.tagline, description: s.description, regionId: s.regionId, focusMetrics: s.focusMetrics, assumptions: s.assumptions, assumptionNotes: s.assumptionNotes, startingBudget: s.startingBudget, maxTurns: s.maxTurns, challenges: s.challenges }));
+  /**
+   * The scenarios with their hypothetical assumptions, budgets, income, turn limits and
+   * objectives (resolved for every difficulty), so a selection screen can show them before a game
+   * starts. Objective labels are the same ones `getObjectiveProgress()` reports in-game. Each call
+   * returns fresh copies.
+   */
+  getAvailableScenarios(): ScenarioSummary[] {
+    return this.scenarios.map((s) => ({
+      id: s.id,
+      name: s.name,
+      tagline: s.tagline,
+      description: s.description,
+      regionId: s.regionId,
+      focusMetrics: [...s.focusMetrics],
+      assumptions: { ...s.assumptions },
+      assumptionNotes: [...s.assumptionNotes],
+      startingBudget: { ...s.startingBudget },
+      incomePerTurn: s.incomePerTurn,
+      maxTurns: { ...s.maxTurns },
+      challenges: [...s.challenges],
+      workshopEnabled: s.workshopEnabled,
+      objectives: s.objectives.map(previewObjective),
+    }));
   }
 
   // ===================================================================================

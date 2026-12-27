@@ -47,52 +47,118 @@ function matches(item: PlacedInfrastructure, categories?: readonly string[], ids
   return true;
 }
 
+/** What a condition asks for at one difficulty, without any game state (target, unit and label). */
+export interface ConditionPreview {
+  readonly type: ObjectiveCondition['type'];
+  readonly target: number;
+  readonly unit: string;
+  readonly label: string;
+  readonly children: readonly ConditionPreview[];
+}
+
+/**
+ * Describes a condition at a difficulty. `evaluateCondition` uses the same description, so a
+ * preview shown before a game starts always matches the in-game objective.
+ */
+export function describeCondition(c: ObjectiveCondition, d: Difficulty): ConditionPreview {
+  const leaf = (target: number, unit: string, label: string): ConditionPreview => ({ type: c.type, target: r2(target), unit, label, children: [] });
+  switch (c.type) {
+    case 'metric-at-least': {
+      const t = c.target[d];
+      return leaf(t, 'points', `${METRIC_LABEL[c.metric] ?? c.metric} ≥ ${t}`);
+    }
+    case 'max-expenditure': {
+      const limit = c.limit[d];
+      return leaf(limit, 'PC', `Spending ≤ ${limit} PC`);
+    }
+    case 'build-count': {
+      const t = c.count[d];
+      return leaf(t, 'items', `Build ${t} × ${c.categories?.join('/') ?? c.definitionIds?.join('/') ?? 'any'}`);
+    }
+    case 'workshop-built': {
+      const t = c.count[d];
+      return leaf(t, 'items', `Build ${t} workshop creation${t === 1 ? '' : 's'}`);
+    }
+    case 'hotspot-exposure-at-most': {
+      const limit = c.limit[d];
+      return leaf(limit, 'share', `Worst hotspot exposure ≤ ${Math.round(limit * 100)}%`);
+    }
+    case 'all': {
+      const children = c.conditions.map((x) => describeCondition(x, d));
+      return { type: 'all', target: children.length, unit: 'conditions', label: 'All of', children };
+    }
+  }
+}
+
 export function evaluateCondition(c: ObjectiveCondition, d: Difficulty, state: GameState, sim: SimulationResult): ConditionProgress {
-  const leaf = (met: boolean, failed: boolean, progress: number, current: number, target: number, unit: string, label: string): ConditionProgress => ({
+  const desc = describeCondition(c, d);
+  const leaf = (met: boolean, failed: boolean, progress: number, current: number): ConditionProgress => ({
     type: c.type,
     met,
     failed,
     progress: r2(Math.min(1, Math.max(0, progress))),
     current: r2(current),
-    target: r2(target),
-    unit,
-    label,
+    target: desc.target,
+    unit: desc.unit,
+    label: desc.label,
     children: [],
   });
   switch (c.type) {
     case 'metric-at-least': {
       const v = sim.metrics[c.metric];
       const t = c.target[d];
-      return leaf(v >= t, false, t > 0 ? v / t : 1, v, t, 'points', `${METRIC_LABEL[c.metric] ?? c.metric} ≥ ${t}`);
+      return leaf(v >= t, false, t > 0 ? v / t : 1, v);
     }
     case 'max-expenditure': {
       const spent = state.budget.spentConstruction;
-      const limit = c.limit[d];
-      const within = spent <= limit + 1e-9;
-      return leaf(within, !within, within ? 1 : 0, spent, limit, 'PC', `Spending ≤ ${limit} PC`);
+      const within = spent <= c.limit[d] + 1e-9;
+      return leaf(within, !within, within ? 1 : 0, spent);
     }
     case 'build-count': {
       const n = state.infrastructure.filter((i) => matches(i, c.categories, c.definitionIds)).length;
       const t = c.count[d];
-      return leaf(n >= t, false, t > 0 ? n / t : 1, n, t, 'items', `Build ${t} × ${c.categories?.join('/') ?? c.definitionIds?.join('/') ?? 'any'}`);
+      return leaf(n >= t, false, t > 0 ? n / t : 1, n);
     }
     case 'workshop-built': {
       const n = state.infrastructure.filter((i) => i.origin === 'blueprint' && matches(i, c.categories)).length;
       const t = c.count[d];
-      return leaf(n >= t, false, t > 0 ? n / t : 1, n, t, 'items', `Build ${t} workshop creation${t === 1 ? '' : 's'}`);
+      return leaf(n >= t, false, t > 0 ? n / t : 1, n);
     }
     case 'hotspot-exposure-at-most': {
       const worst = sim.floodHotspots.reduce((m, h) => Math.max(m, h.exposure), 0);
       const limit = c.limit[d];
       const met = worst <= limit + 1e-9;
-      return leaf(met, false, met ? 1 : limit / Math.max(worst, 1e-9), worst, limit, 'share', `Worst hotspot exposure ≤ ${Math.round(limit * 100)}%`);
+      return leaf(met, false, met ? 1 : limit / Math.max(worst, 1e-9), worst);
     }
     case 'all': {
       const children = c.conditions.map((x) => evaluateCondition(x, d, state, sim));
       const progress = children.length ? children.reduce((s, x) => s + x.progress, 0) / children.length : 1;
-      return { type: 'all', met: children.every((x) => x.met), failed: children.some((x) => x.failed), progress: r2(progress), current: children.filter((x) => x.met).length, target: children.length, unit: 'conditions', label: 'All of', children };
+      return { type: 'all', met: children.every((x) => x.met), failed: children.some((x) => x.failed), progress: r2(progress), current: children.filter((x) => x.met).length, target: desc.target, unit: desc.unit, label: desc.label, children };
     }
   }
+}
+
+/** One objective as it applies at each difficulty, for showing before a game starts. */
+export interface ObjectivePreview {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly required: boolean;
+  readonly byDifficulty: Readonly<Record<Difficulty, ConditionPreview>>;
+}
+
+export function previewObjective(o: ObjectiveDefinition): ObjectivePreview {
+  return {
+    id: o.id,
+    title: o.title,
+    description: o.description,
+    required: o.required,
+    byDifficulty: {
+      beginner: describeCondition(o.condition, 'beginner'),
+      standard: describeCondition(o.condition, 'standard'),
+      expert: describeCondition(o.condition, 'expert'),
+    },
+  };
 }
 
 export function evaluateObjective(o: ObjectiveDefinition, d: Difficulty, state: GameState, sim: SimulationResult): ObjectiveProgress {

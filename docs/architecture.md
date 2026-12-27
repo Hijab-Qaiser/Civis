@@ -2,8 +2,8 @@
 
 Status: the simulation engine (`@civis/engine`) is complete for phases A–I: geography,
 world model, placement, catalog, economy, workshop, simulation, scenarios, objectives,
-history, persistence and scoring. The 3D frontend is built separately in `apps/` and is not
-part of this package.
+history, persistence and scoring. The 3D frontend in `apps/web` uses
+it through its public API and is not part of this package.
 
 ## Repository layout
 
@@ -32,7 +32,7 @@ packages/engine/            @civis/engine: framework-independent engine (TypeScr
   tests/fixtures/           independent reference values (PROJ projection points)
   tests/helpers/            shared test helpers (engine factory, scripted player)
   examples/                 runnable integration example for frontend developers
-apps/                       frontend (React + Three.js), developed on its own branch (absent here)
+apps/web/                   frontend (React + Three.js)
 data/lahore/                ODbL map data: manifest, regions, checks, reference, samples, LICENSE.md
 data/raw/, data/work/       git-ignored: source extract, intermediate files, Python venv
 scripts/prepare-lahore-data/  reproducible map-data pipeline (Python extraction + TypeScript build)

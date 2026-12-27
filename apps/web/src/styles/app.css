@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+
+/* Civis design tokens. Accents carry meaning:
+   mint = environment, blue = mobility and water, lavender = construction and the workshop,
+   pink = warnings and emerging challenges. */
+@theme {
+  --color-midnight: #101219;
+  --color-surface-1: #161923;
+  --color-surface-2: #1c202c;
+  --color-surface-3: #242938;
+  --color-line: #2c3242;
+  --color-line-strong: #3a4155;
+
+  --color-mint: #b3e7d2;
+  --color-lavender: #c9b8f5;
+  --color-pink: #f4bbd0;
+  --color-blue: #a9cef5;
+
+  --color-ink: #f0f2f5;
+  --color-muted: #a3aabc;
+  --color-faint: #8b92a6;
+
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-panel: 14px;
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6);
+
+  --ease-civis: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    color-scheme: dark;
+    background: var(--color-midnight);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    overscroll-behavior: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Visible keyboard focus everywhere; mouse clicks do not show the ring. */
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: rgb(201 184 245 / 0.35);
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+@layer utilities {
+  /* Simulation numbers: fixed-width digits so values do not jitter while they change. */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1, 'cv11' 1;
+  }
+
+  .panel {
+    background: color-mix(in srgb, var(--color-surface-1) 92%, transparent);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(14px);
+  }
+
+  .hairline {
+    border-color: var(--color-line);
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* Reduced motion: the OS setting or the in-app toggle (data-reduced-motion on <html>). */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduced-motion='off']) *,
+  html:not([data-reduced-motion='off']) *::before,
+  html:not([data-reduced-motion='off']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-reduced-motion='on'] *,
+html[data-reduced-motion='on'] *::before,
+html[data-reduced-motion='on'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* A metric change returned by the engine pops in beside the value, then fades (F5). */
+@keyframes metric-pop {
+  0% { opacity: 0; transform: translateY(4px) scale(0.85); }
+  12% { opacity: 1; transform: translateY(0) scale(1.08); }
+  22% { transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.metric-pop { animation: metric-pop 2.6s ease-out both; }
+/* Without motion the change is simply shown until it clears (no fade). */
+html[data-reduced-motion='on'] .metric-pop { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduced-motion='off']) .metric-pop { animation: none !important; }
+}
+
+/* Toasts slide in (reduced motion shortens this to nothing, see above). */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+.toast-in { animation: toast-in 0.2s ease-out both; }
+
+/* Blurring what is behind a panel makes phones re-filter the 3D view every frame. The panels are
+   almost opaque already, so touch devices do without. */
+@media (pointer: coarse) {
+  .panel { background: var(--color-surface-1); backdrop-filter: none; }
+  .tilt-shift { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* Onboarding: the control the tour is pointing at. */
+.tour-ring {
+  box-shadow: 0 0 0 2px var(--color-mint), 0 0 0 6px rgb(179 231 210 / 0.18), 0 0 28px rgb(179 231 210 / 0.25);
+  transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+/* Report: the score ring draws in once. */
+@keyframes score-ring {
+  from { stroke-dasharray: 0 999; }
+}
+.score-ring { animation: score-ring 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+html[data-reduced-motion='on'] .score-ring { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduced-motion='off']) .score-ring { animation: none; }
+}
+
+/* Landing hero: tilt-shift edges (blur fades in towards the top and bottom). */
+.tilt-shift {
+  backdrop-filter: blur(3px) saturate(1.05);
+  -webkit-backdrop-filter: blur(3px) saturate(1.05);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 28%, transparent 68%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 28%, transparent 68%, #000 100%);
+}
+
+/* Landing: content rises in once on load. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+.rise-in { animation: rise-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise-in-2 { animation: rise-in 0.9s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rise-in-3 { animation: rise-in 0.9s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+html[data-reduced-motion='on'] :is(.rise-in, .rise-in-2, .rise-in-3) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduced-motion='off']) :is(.rise-in, .rise-in-2, .rise-in-3) { animation: none; }
+}
