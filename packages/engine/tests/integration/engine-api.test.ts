@@ -80,6 +80,49 @@ describe('catalog and scenarios', () => {
     for (const s of scenarios) expect(s.assumptionNotes.join(' ')).toMatch(/hypothetical/i);
   });
 
+  it('previews every objective per difficulty before a game starts, matching in-game progress labels', async () => {
+    const { engine } = createTestEngine();
+    const scenarios = engine.getAvailableScenarios();
+    const gridlock = scenarios.find((s) => s.id === 'gridlock')!;
+    expect(gridlock.incomePerTurn).toBe(500);
+    expect(gridlock.workshopEnabled).toBe(true);
+    expect(gridlock.objectives.length).toBeGreaterThan(0);
+    const mobility = gridlock.objectives.find((o) => o.byDifficulty.standard.type === 'metric-at-least')!;
+    expect(mobility.required).toBe(true);
+    expect(mobility.byDifficulty.beginner.target).toBe(60);
+    expect(mobility.byDifficulty.standard.target).toBe(65);
+    expect(mobility.byDifficulty.expert.target).toBe(68);
+    expect(mobility.byDifficulty.expert.label).toBe('Mobility ≥ 68');
+    const spending = gridlock.objectives.find((o) => o.byDifficulty.standard.type === 'max-expenditure')!;
+    expect(spending.byDifficulty.standard).toMatchObject({ target: 10000, unit: 'PC', label: 'Spending ≤ 10000 PC' });
+
+    // The preview is not a second rule set: labels, targets and units equal the in-game evaluation.
+    for (const s of scenarios) {
+      for (const difficulty of ['beginner', 'standard', 'expert'] as const) {
+        expectOk(await engine.createGame({ mode: 'scenario', scenarioId: s.id, difficulty }));
+        const progress = expectOk(engine.getObjectiveProgress());
+        expect(progress.map((p) => p.id)).toEqual(s.objectives.map((o) => o.id));
+        const strip = (c: { type: string; target: number; unit: string; label: string; children: readonly unknown[] }): unknown => ({
+          type: c.type, target: c.target, unit: c.unit, label: c.label,
+          children: (c.children as typeof c[]).map(strip),
+        });
+        for (const [i, p] of progress.entries()) {
+          const preview = s.objectives[i]!;
+          expect(preview.title).toBe(p.title);
+          expect(preview.required).toBe(p.required);
+          expect(strip(preview.byDifficulty[difficulty])).toEqual(strip(p.condition));
+        }
+      }
+    }
+  });
+
+  it('returns scenario previews that cannot alter the engine', () => {
+    const { engine } = createTestEngine();
+    const first = engine.getAvailableScenarios();
+    (first[0]!.objectives as unknown[]).length = 0;
+    expect(engine.getAvailableScenarios()[0]!.objectives.length).toBeGreaterThan(0);
+  });
+
   it('reports where each item can go in the current region', async () => {
     const { engine } = createTestEngine();
     expectOk(await engine.createGame({ mode: 'scenario', scenarioId: 'clean-air' }));

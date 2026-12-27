@@ -1,6 +1,6 @@
 # Testing
 
-The engine is tested with **Vitest 5**. Type checking is a separate step, because Vitest does
+The engine and the web app are tested with **Vitest 5**, and the finished game with **Playwright**. Type checking is a separate step, because Vitest does
 not type-check.
 
 ## Commands (repository root)
@@ -10,12 +10,14 @@ npm test                 # all tests (vitest run)
 npm run typecheck        # root project (scripts, tests, examples) + engine sources
 npx vitest run packages/engine/tests/integration/scenarios.test.ts --reporter=verbose   # one file, with logs
 npx vitest                # watch mode
+npm run e2e               # the game in Chromium (builds it first)
+npm run e2e:hosting       # the production build on a plain static host (run npm run build first)
 ```
 
 On Windows, run these from **PowerShell or cmd**. Vitest 5 fails to start from Git Bash
 because of `/d/...` style paths.
 
-The full suite takes about 17 seconds (209 tests in 15 files). Most of that time is the
+`npm test` takes about 25 seconds (211 engine tests in 15 files, 79 web tests in 15 files). Most of that time is the
 scenario playthroughs.
 
 ## Layout
@@ -40,6 +42,20 @@ Helpers: `tests/helpers/regions.ts` loads the bundled data once per run.
 `tests/helpers/engine.ts` creates an engine with in-memory storage and a fixed clock, and
 contains the scripted scenario player (`playScenario`).
 
+## Web app
+
+| Path | What it covers |
+|---|---|
+| `apps/web/src/**/*.test.ts(x)` | Autosave, screens, stores, geometry and effects, over the real engine and map data |
+| `apps/web/e2e/regression.spec.ts` | All three regions: new game, reload, build, reload, win, report, and the earlier city kept. The winning positions come from the engine's scripted player (`tools/winning-saves.ts`) |
+| `apps/web/e2e/accessibility.spec.ts` | axe checks for WCAG 2.2 A and AA on every screen, at desktop and phone size |
+| `apps/web/e2e/*.spec.ts` (others) | Building, moving, upgrading, undo, the Workshop, overlays, saves, the report card, the tour, and the draw-call budget |
+| `apps/web/e2e-hosting/` | The shipped files in a sub-path, without a fallback rule, under a Content-Security-Policy like Embarko's |
+
+Set `CIVIS_SHOTS=<folder>` to keep the screenshots the tests take. `npx playwright test
+--workers=4 --fully-parallel` in `apps/web` shortens the run to about 4 minutes; more workers can
+cause timeouts, because the 3D view is drawn in software.
+
 ## Writing tests
 
 - Test through `CivisEngine` where possible; the facade is the contract the frontend relies on.
@@ -63,5 +79,7 @@ contains the scripted scenario player (`playScenario`).
 ## Not covered by automated tests
 
 - Real mobile-browser performance (estimates are provisional until measured on devices).
-- Rendering, input and accessibility of the frontend (separate package).
+- Screen readers, voice control and high-contrast modes. axe finds only some accessibility
+  problems.
+- Browsers other than Chromium.
 - Long-term balance with real players.

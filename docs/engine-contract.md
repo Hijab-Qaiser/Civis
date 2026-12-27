@@ -68,7 +68,14 @@ const engine = new CivisEngine({
 | `toGeographicCoordinates({ x, z }, regionId?)` | `Result<[lon, lat]>` | Local metres → WGS84 |
 | `queryFeatures(bounds, kinds?, regionId?)` | `Result<MappedFeature[]>` | Features whose bounding boxes meet `bounds`; sorted by id |
 | `featureAt({ x, z })` | `Result<MappedFeature \| null>` | Building under a point (for picking) |
-| `getAvailableScenarios()` | scenario summaries | Includes the hypothetical assumptions and their notes |
+| `getAvailableScenarios()` | `ScenarioSummary[]` | Works without a game. Includes the hypothetical assumptions and their notes, starting budget and turn limit per difficulty, `incomePerTurn`, `workshopEnabled`, and `objectives` (see below) |
+
+`ScenarioSummary.objectives` previews every objective before a game starts:
+`{ id, title, description, required, byDifficulty: { beginner, standard, expert } }`, where each
+entry is `{ type, target, unit, label, children }`. Targets, units and labels come from the same
+function that `getObjectiveProgress()` uses in-game, so the selection screen and the game always
+agree (for example Gridlock expert: `{ type: 'metric-at-least', target: 68, unit: 'points',
+label: 'Mobility ≥ 68' }`). Each call returns fresh copies.
 
 ```ts
 const scene = engine.getRegionGeometry();

@@ -159,3 +159,12 @@ vite.config.ts.timestamp-*
 # Civis: raw OSM downloads and intermediate extracts (large; reproducible via npm run data:prepare)
 data/raw/
 data/work/
+
+# Civis web: Playwright output
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+apps/web/dist-e2e/
+
+# Civis web: archives made for uploading (docs/deployment.md)
+civis-site.*

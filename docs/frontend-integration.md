@@ -114,6 +114,7 @@ refreshing there.
 |---|---|
 | Six metric gauges and tooltips | `calculateMetrics().metrics` and `.breakdowns[m]` (`summary`, `components`) |
 | Budget, maintenance, energy | `state.budget`, `calculateMetrics().maintenancePerTurn`, `energyDemandMWh`, `renewableMWh` |
+| Scenario selection (before a game) | `getAvailableScenarios()`: budgets, turns, income and `objectives[i].byDifficulty[d]` (`label`, `target`, `unit`) |
 | Objectives panel | `getObjectiveProgress()` (`progress` 0–1, `condition.label`, `current` / `target`) |
 | Turn summary | `advanceTurn().value.report` (income, maintenance, events with descriptions, status) |
 | Charts over time | `state.history` (one snapshot per turn) |
@@ -125,3 +126,55 @@ refreshing there.
 Always show the scenario's `assumptionNotes` and the simulation `disclaimer` somewhere
 reachable (for example an "About this simulation" panel). Share cards must keep their
 `attribution` line.
+
+## 6. Overlays, effects, progression and sharing (web app)
+
+| Feature | Source and rules |
+|---|---|
+| Analysis overlays (flood, coverage, build areas, transport) | Flood: `calculateMetrics().floodHotspots` (simulated). Coverage: effect `radiusM` of each placed item (catalog definition, upgrades' `extraEffects`, or the blueprint snapshot). Build areas: `getEditableZones()` (fictional zones, restricted mapped land). Transport: mapped `transitRoutes`, roads and stop POIs. Each legend states its provenance (Simulated, Game data or Mapped) and lists the values as text. |
+| Rain, haze and vehicles | Decorative only, derived from engine state: rain while an active modifier raises `stormMultiplier`, haze from the Clean Air score and pollution events, vehicle density from `traffic.volumeCapacityRatio`. Cars follow mapped drivable roads on the left. They can be switched off (Legend and layers, Settings) and stay still with reduced motion. |
+| Impact dashboard (`#/impact`) | `calculateMetrics()`, `state.history`, `getObjectiveProgress()`, `generateCityReport()` (finances, items, designs, key decisions). One chart per measure, with a table view. |
+| City report (`#/report`) | `generateCityReport()`. The picture is a frame of the live 3D view taken when the player leaves the map (kept in memory only), otherwise a plan drawn from the region data. |
+| Report card | A 1200×630 PNG drawn on a canvas in the browser: branding, location, score, achievements, highlights, the simulation disclosure, OSM attribution and the creator credit. Nothing is uploaded and no public link exists; native sharing is offered only when `navigator.canShare({ files })` is true. |
+| Progression | Best score, completion and plays per scenario and difficulty, copied from finished reports into local storage (`civis.records`). No personal data. |
+| Saves | Manual slot per scenario or sandbox region (`game-<scenario>` / `game-sandbox-<region>`), an autosave after every change, export of the current game to JSON and import with the engine's validation. A reload on a game screen offers to continue the latest save in place. |
+
+### Autosave
+
+`src/engine-adapter/autosave.ts` listens to `engine.onChange` and saves after every committed
+change: a new game, builds, upgrades, blueprints, turns, undo, redo, loads and imports. The engine
+is created with `autosave: 'off'` because its own modes do not cover new games or undo, and use a
+single slot.
+
+- `auto-<scenario>` (or `auto-sandbox-<region>`): the current game. Each scenario and region has
+  its own slot, so starting one game never replaces another.
+- `prev-<scenario>`: when a different game takes over the same slot (a restart, an import, or an
+  older manual save being opened), the progress already there is moved here first. One previous
+  city is kept. If the browser has no room to keep it, the old city is left alone and the player
+  is told that autosave is not working.
+
+Unsaved Workshop drafts are not part of the game state: a design is kept once it is saved as a
+blueprint. Two tabs playing the same scenario share a slot, and the last change wins.
+
+### Loading and rendering cost
+
+- Three.js is not needed to read any page. The landing page loads its 3D parts (`HeroCanvas`,
+  `TeaserCanvas`) after the text, and shows a plan of the same area until then.
+- The shadow map is drawn once and again only when something that casts a shadow changes. New
+  code that adds, moves or removes shadow casters must set `gl.shadowMap.needsUpdate = true`.
+- Decorative animation uses `useAmbientFrame`, which asks for at most 30 frames per second in low
+  quality (the automatic choice for phones). Camera moves are not capped.
+- Panels are not blurred on touch devices.
+
+### Social preview image
+
+`apps/web/public/social-preview.png` (1200×630) is rendered from the real landing page:
+
+```
+cd apps/web
+npx playwright test --config playwright.social.config.ts
+```
+
+Link-preview crawlers need absolute URLs. Set `VITE_SITE_URL` (the deployed address, ending
+in `/`) when building so `og:image`, `twitter:image` and `og:url` become absolute. Without it the
+relative path is kept and some services will show no image.

@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "playwright.hosting.config.ts", "playwright.social.config.ts", "playwright.media.config.ts", "build/**/*.ts", "tools/**/*.ts", "e2e/**/*.ts", "e2e-hosting/**/*.ts"]
+}

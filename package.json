@@ -9,12 +9,19 @@
     "apps/*"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @civis/engine",
+    "dev": "npm run dev -w @civis/web",
+    "build": "npm run build -w @civis/web",
+    "preview": "npm run preview -w @civis/web",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @civis/engine && npm run typecheck -w @civis/web",
     "test": "vitest run",
+    "test:engine": "vitest run --project engine",
+    "test:web": "vitest run --project web",
     "test:watch": "vitest",
+    "e2e": "npm run e2e -w @civis/web",
+    "e2e:hosting": "npm run e2e:hosting -w @civis/web",
     "data:prepare": "tsx scripts/prepare-lahore-data/index.ts",
     "data:reference": "tsx scripts/prepare-lahore-data/fetch-reference.ts",
     "data:sites": "tsx scripts/design-sites.ts",
