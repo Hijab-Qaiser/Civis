@@ -291,8 +291,6 @@ Built with [React](https://react.dev/), [Three.js](https://threejs.org/),
 <sub>Design and development · simulation engine, map data and 3D game</sub>
 
 <br>
-
-Built for the **Embarko 2026 student challenge**<br>
 <sub>for anyone who has looked at a Lahore street and wondered what they would change.</sub>
 
 </div>
